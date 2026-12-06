@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0809">
 <title>Sistema Colt Adestramento</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,1036 +11,904 @@
 <link rel="icon" href="../logo-circ.png">
 <style>
 :root{
---carvao:#0C0809;--c2:#151012;--c3:#1E181B;
+--carvao:#0C0809;--c2:#151012;--c3:#1E181B;--c4:#272024;
 --rosa:#F9B1E3;--rosa2:#E3ABEF;--azul:#B9CCF4;
 --azul2:#D1E9FD;--lilas:#D3CAF2;--amarelo:#FEDD59;
---tx:#F4EEF2;--mut:#B3A8B0;--line:rgba(244,238,242,.12);
+--verde:#7EE0A6;--vermelho:#FF8A8A;
+--tx:#F4EEF2;--mut:#B3A8B0;--mut2:#8A7F87;--line:rgba(244,238,242,.10);--line2:rgba(244,238,242,.18);
 --grad:linear-gradient(135deg,#F9B1E3,#D3CAF2 50%,#B9CCF4);
 --disp:"Archivo",system-ui,sans-serif;
 --sans:"Inter",system-ui,sans-serif;
---r:16px;
+--sb:256px;--sb-mini:76px;
+--tabbar:64px;
+--safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
 body{
-font-family:var(--sans);
-background:var(--carvao);
-color:var(--tx);
-font-size:16px;
-line-height:1.5;
-min-height:100vh;
-display:flex;
-flex-direction:column;
+font-family:var(--sans);background:var(--carvao);color:var(--tx);
+font-size:15px;line-height:1.5;min-height:100vh;min-height:100dvh;
+-webkit-font-smoothing:antialiased;
 }
-.app{flex:1;display:flex;flex-direction:column}
-.banner{
-background:linear-gradient(90deg,rgba(249,177,227,.15),rgba(185,204,244,.1));
-border-bottom:1px solid var(--line);
-padding:8px 16px;
-text-align:center;
-font-size:13px;
-color:var(--mut);
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--rosa);outline-offset:2px}
+
+/* Scrollbars */
+*{scrollbar-width:thin;scrollbar-color:rgba(244,238,242,.18) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(244,238,242,.14);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(249,177,227,.4)}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+position:fixed;inset:0 auto 0 0;z-index:120;width:var(--sb);
+display:flex;flex-direction:column;gap:20px;
+padding:20px 14px 16px;
+background:
+ radial-gradient(120% 40% at 0% 0%,rgba(249,177,227,.10),transparent 60%),
+ radial-gradient(100% 30% at 100% 100%,rgba(185,204,244,.08),transparent 60%),
+ var(--c2);
+border-right:1px solid var(--line);
+transition:width .22s ease;
+overflow-y:auto;overflow-x:hidden;
 }
-.banner strong{color:var(--amarelo)}
-.header{
-background:rgba(12,8,9,.85);
-backdrop-filter:blur(16px);
-border-bottom:1px solid var(--line);
-position:sticky;
-top:0;
-z-index:100;
+.sb-brand{display:flex;align-items:center;gap:12px;padding:4px 6px;text-decoration:none;min-height:44px}
+.sb-brand img{width:40px;height:40px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--carvao),0 0 0 3px rgba(249,177,227,.5)}
+.sb-brand b{display:block;font:800 1.05rem/1 var(--disp);font-stretch:125%;letter-spacing:-.01em;white-space:nowrap}
+.sb-brand small{display:block;font-size:.78rem;color:var(--mut);margin-top:4px;white-space:nowrap}
+
+.sb-nav{display:flex;flex-direction:column;gap:2px}
+.sb-nav .sb-label{font-size:.75rem;color:var(--mut2);padding:6px 12px;white-space:nowrap}
+.nav-item{
+position:relative;display:flex;align-items:center;gap:12px;
+width:100%;min-height:44px;padding:0 12px;
+background:none;border:0;border-radius:12px;
+color:var(--mut);font-weight:500;font-size:.94rem;text-align:left;white-space:nowrap;
+transition:background .15s,color .15s;
 }
-.header-content{
-max-width:1400px;
-margin:0 auto;
-padding:14px 20px;
-display:flex;
-align-items:center;
-gap:20px;
-flex-wrap:wrap;
+.nav-item:hover{background:rgba(244,238,242,.05);color:var(--tx)}
+.nav-item.active{background:rgba(249,177,227,.12);color:var(--tx);font-weight:600}
+.nav-item.active::before{
+content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--grad);
 }
-.logo{
-display:flex;
-align-items:center;
-gap:10px;
-text-decoration:none;
-color:inherit;
+.nav-item.active svg{stroke:var(--rosa)}
+.nav-item .count{
+margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;
+font-size:.75rem;font-weight:700;display:grid;place-items:center;
+background:rgba(255,138,138,.16);color:var(--vermelho);
 }
-.logo img{width:36px;height:36px;border-radius:50%}
-.logo b{
-font:700 1rem/1 var(--disp);
-font-stretch:125%;
-text-transform:uppercase;
-letter-spacing:-.01em;
+.nav-item .count:empty{display:none}
+
+.sb-next{
+margin-top:auto;
+border-radius:16px;padding:14px;
+background:linear-gradient(160deg,rgba(254,221,89,.12),rgba(254,221,89,.02) 60%);
+border:1px solid rgba(254,221,89,.22);
 }
-.logo small{
-display:block;
-font:500 .7rem/1 var(--sans);
-letter-spacing:.2em;
-text-transform:uppercase;
-color:var(--mut);
-margin-top:3px;
-}
-.nav{
-display:flex;
-gap:4px;
-flex:1;
-flex-wrap:wrap;
-}
-.nav button{
-background:none;
-border:0;
-color:var(--mut);
-padding:10px 14px;
-border-radius:8px;
-font:600 .88rem/1 var(--sans);
-cursor:pointer;
-transition:all .2s;
-white-space:nowrap;
-}
-.nav button:hover{background:rgba(244,238,242,.06);color:var(--tx)}
-.nav button.active{background:var(--grad);color:var(--carvao)}
-.main{
-flex:1;
-max-width:1400px;
-width:100%;
-margin:0 auto;
-padding:24px 20px;
-}
+.sb-next .t{font-size:.78rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sb-next .t svg{width:14px;height:14px;stroke:var(--amarelo)}
+.sb-next .when{font:800 1.6rem/1.05 var(--disp);font-stretch:112%;color:var(--amarelo);margin:8px 0 2px;letter-spacing:-.01em}
+.sb-next .who{font-weight:600;font-size:.92rem}
+.sb-next .where{font-size:.8rem;color:var(--mut);margin-top:2px}
+.sb-next .empty{font-size:.85rem;color:var(--mut);margin-top:6px}
+
+.sb-foot{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:12px}
+.sb-foot .demo{font-size:.75rem;color:var(--mut2);padding:6px 12px 2px;line-height:1.4}
+.sb-foot .demo b{color:var(--amarelo);font-weight:600}
+
+/* collapsed */
+body.sb-collapsed .sidebar{width:var(--sb-mini)}
+body.sb-collapsed .sb-brand span,
+body.sb-collapsed .nav-item span,
+body.sb-collapsed .sb-nav .sb-label,
+body.sb-collapsed .sb-next,
+body.sb-collapsed .sb-foot .demo{display:none}
+body.sb-collapsed .nav-item{justify-content:center;padding:0}
+body.sb-collapsed .nav-item .count{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;font-size:.68rem}
+body.sb-collapsed .sb-brand{justify-content:center;padding:4px 0}
+body.sb-collapsed .collapse-btn svg{transform:rotate(180deg)}
+
+/* ---------- Layout ---------- */
+.shell{margin-left:var(--sb);transition:margin-left .22s ease;min-height:100vh}
+body.sb-collapsed .shell{margin-left:var(--sb-mini)}
+.main{max-width:1280px;margin:0 auto;padding:36px 40px 48px}
 .page{display:none}
-.page.active{display:block}
+.page.active{display:block;animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-h1{
-font:800 2rem/1.1 var(--disp);
-font-stretch:125%;
-text-transform:uppercase;
-letter-spacing:-.02em;
-margin-bottom:8px;
-}
-h2{
-font:800 1.5rem/1.1 var(--disp);
-font-stretch:120%;
-text-transform:uppercase;
-letter-spacing:-.02em;
-margin-bottom:16px;
-}
-h3{
-font:700 1.1rem/1.2 var(--sans);
-margin-bottom:8px;
-}
-.lede{
-color:var(--mut);
-font-size:.95rem;
-margin-bottom:24px;
-}
+.topbar,.tabbar{display:none}
 
-.card{
-background:var(--c2);
-border:1px solid var(--line);
-border-radius:var(--r);
-padding:20px;
-margin-bottom:16px;
-}
-.cards{
-display:grid;
-gap:16px;
-}
-@media(min-width:768px){
-.cards{grid-template-columns:repeat(2,1fr)}
-}
-@media(min-width:1200px){
-.cards{grid-template-columns:repeat(3,1fr)}
-}
+/* ---------- Type ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+h1{font:800 2.4rem/1 var(--disp);font-stretch:118%;letter-spacing:-.025em}
+.page-head p{color:var(--mut);margin-top:8px}
+h2{font:700 1.25rem/1.2 var(--disp);font-stretch:110%;letter-spacing:-.01em}
+h3{font:600 1rem/1.3 var(--sans)}
+.muted{color:var(--mut)}
 
-.stat-card{
-background:var(--c2);
-border:1px solid var(--line);
-border-radius:var(--r);
-padding:20px;
-}
-.stat-card .label{
-font-size:.8rem;
-color:var(--mut);
-text-transform:uppercase;
-letter-spacing:.1em;
-font-weight:600;
-margin-bottom:8px;
-}
-.stat-card .value{
-font:800 2.5rem/1 var(--disp);
-font-stretch:125%;
-background:var(--grad);
--webkit-background-clip:text;
-background-clip:text;
-color:transparent;
-}
-.stat-card .sub{
-font-size:.85rem;
-color:var(--mut);
-margin-top:4px;
-}
-
+/* ---------- Buttons ---------- */
 .btn{
-background:var(--amarelo);
-color:var(--carvao);
-border:0;
-padding:12px 20px;
-border-radius:8px;
-font:700 .9rem/1 var(--sans);
-cursor:pointer;
-transition:transform .2s;
-display:inline-flex;
-align-items:center;
-gap:8px;
-text-decoration:none;
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
+min-height:44px;padding:0 18px;border-radius:12px;border:0;
+background:var(--amarelo);color:var(--carvao);font-weight:700;font-size:.92rem;
+text-decoration:none;white-space:nowrap;
+transition:filter .15s,transform .1s;
 }
-.btn:hover{transform:translateY(-2px)}
-.btn-secondary{
-background:rgba(244,238,242,.08);
-color:var(--tx);
-border:1px solid var(--line);
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;stroke-width:2.2}
+.btn-secondary{background:rgba(244,238,242,.07);color:var(--tx);border:1px solid var(--line2)}
+.btn-secondary:hover{background:rgba(244,238,242,.11)}
+.btn-ghost{background:none;color:var(--mut);border:0}
+.btn-ghost:hover{background:rgba(244,238,242,.06);color:var(--tx)}
+.btn-danger{background:rgba(255,138,138,.14);color:var(--vermelho);border:1px solid rgba(255,138,138,.3)}
+.btn-danger:hover{background:rgba(255,138,138,.22)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:.85rem;border-radius:10px}
+.icon-btn{
+width:40px;height:40px;display:inline-grid;place-items:center;flex:none;
+background:none;border:0;border-radius:10px;color:var(--mut);
 }
-.btn-secondary:hover{background:rgba(244,238,242,.12)}
-.btn-danger{
-background:#E63946;
-color:#fff;
-}
-.btn-sm{padding:8px 14px;font-size:.85rem}
+.icon-btn:hover{background:rgba(244,238,242,.07);color:var(--tx)}
+.icon-btn.danger:hover{background:rgba(255,138,138,.12);color:var(--vermelho)}
+.icon-btn svg{width:18px;height:18px}
 
-.form-group{margin-bottom:16px}
-.form-group label{
-display:block;
-font-size:.85rem;
-font-weight:600;
-margin-bottom:6px;
-color:var(--mut);
-text-transform:uppercase;
-letter-spacing:.05em;
+/* ---------- Surfaces ---------- */
+.panel{background:var(--c2);border:1px solid var(--line);border-radius:20px;padding:22px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-head .link{background:none;border:0;color:var(--rosa);font-size:.85rem;font-weight:600}
+.panel-head .link:hover{text-decoration:underline}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.stat{
+position:relative;overflow:hidden;
+background:var(--c2);border:1px solid var(--line);border-radius:20px;padding:20px 22px;
 }
+.stat .label{color:var(--mut);font-size:.88rem;display:flex;align-items:center;gap:8px}
+.stat .label svg{width:16px;height:16px}
+.stat .value{font:800 2.6rem/1 var(--disp);font-stretch:115%;letter-spacing:-.02em;margin-top:12px;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:.82rem;color:var(--mut2);margin-top:6px}
+.stat.rosa .label svg{stroke:var(--rosa)}
+.stat.azul .label svg{stroke:var(--azul)}
+.stat.amarelo .label svg{stroke:var(--amarelo)}
+.stat.verde .value{color:var(--verde)}
+.stat.amarelo-v .value{color:var(--amarelo)}
+.stat.vermelho .value{color:var(--vermelho)}
+
+/* Dashboard */
+.dash{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.dash .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* Timeline (today) */
+.timeline{display:flex;flex-direction:column}
+.tl-item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;position:relative;padding-bottom:16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-time{font:700 1rem/1 var(--disp);font-stretch:110%;color:var(--amarelo);padding-top:14px;text-align:right;font-variant-numeric:tabular-nums}
+.tl-card{background:var(--c3);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.tl-card .info{flex:1;min-width:0}
+
+/* Rows */
+.row-list{display:flex;flex-direction:column;gap:8px}
+.row{
+display:flex;align-items:center;gap:12px;
+background:var(--c3);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+}
+.row .info{flex:1;min-width:0}
+.row .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:.84rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .actions{display:flex;gap:2px;flex:none}
+.date-tile{
+flex:none;width:48px;height:52px;border-radius:12px;background:rgba(185,204,244,.10);border:1px solid rgba(185,204,244,.2);
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.date-tile b{font:800 1.15rem/1 var(--disp);color:var(--azul2)}
+.date-tile small{font-size:.68rem;color:var(--mut);margin-top:3px}
+.time-tile{flex:none;font:700 .95rem/1 var(--disp);font-stretch:110%;color:var(--amarelo);min-width:48px;font-variant-numeric:tabular-nums}
+
+.empty{color:var(--mut);text-align:center;padding:28px 12px;font-size:.92rem}
+.empty .btn{margin-top:14px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge-success{background:rgba(126,224,166,.12);color:var(--verde)}
+.badge-warning{background:rgba(254,221,89,.12);color:var(--amarelo)}
+.badge-danger{background:rgba(255,138,138,.12);color:var(--vermelho)}
+.badge-info{background:rgba(185,204,244,.14);color:var(--azul)}
+
+/* ---------- Forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.84rem;font-weight:500;color:var(--mut)}
+.field label .req{color:var(--rosa)}
 .form-control{
-width:100%;
-background:rgba(244,238,242,.04);
-border:1px solid var(--line);
-border-radius:8px;
-padding:10px 14px;
-color:var(--tx);
-font:inherit;
-font-size:.95rem;
+width:100%;min-height:44px;
+background:rgba(244,238,242,.04);border:1px solid var(--line2);border-radius:10px;
+padding:10px 12px;color:var(--tx);font-size:.95rem;
+transition:border-color .15s,background .15s;
 }
-.form-control:focus{
-outline:0;
-border-color:var(--rosa);
-background:rgba(244,238,242,.08);
-}
-textarea.form-control{
-min-height:100px;
-resize:vertical;
-font-family:inherit;
-}
+.form-control::placeholder{color:var(--mut2)}
+.form-control:hover{border-color:rgba(244,238,242,.26)}
+.form-control:focus{outline:0;border-color:var(--rosa);background:rgba(244,238,242,.07);box-shadow:0 0 0 3px rgba(249,177,227,.15)}
+textarea.form-control{min-height:84px;resize:none;line-height:1.45}
 select.form-control{
+appearance:none;-webkit-appearance:none;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23B3A8B0' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-background-repeat:no-repeat;
-background-position:right 12px center;
-padding-right:36px;
-cursor:pointer;
+background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
 }
+select.form-control option{background:var(--c2)}
+input[type=date].form-control,input[type=time].form-control{color-scheme:dark}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g-3-2{grid-template-columns:1.4fr 1fr 1fr}
 
-.form-row{
-display:grid;
-gap:12px;
-}
-@media(min-width:768px){
-.form-row{grid-template-columns:repeat(2,1fr)}
-.form-row.triple{grid-template-columns:repeat(3,1fr)}
-}
+.search{position:relative;flex:1;max-width:420px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mut)}
+.search input{padding-left:40px}
 
+/* Segmented */
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--c2);border:1px solid var(--line);border-radius:12px}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:600;font-size:.88rem;white-space:nowrap}
+.seg button:hover{color:var(--tx)}
+.seg button.active{background:var(--c4);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* ---------- Clientes ---------- */
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.client{background:var(--c2);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.client-top{display:flex;gap:12px;align-items:flex-start}
+.avatar{
+width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;
+font:800 1rem/1 var(--disp);font-stretch:115%;color:var(--carvao);background:var(--grad);
+}
+.client-top .info{flex:1;min-width:0}
+.client-top h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-top .meta{font-size:.84rem;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px}
+.client-top .meta svg{width:14px;height:14px}
+.client .obs{font-size:.86rem;color:var(--mut);background:var(--c3);border-radius:10px;padding:8px 12px}
+.client-links{display:flex;gap:8px;flex-wrap:wrap}
+.client-links a{
+display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:10px;
+background:rgba(244,238,242,.05);border:1px solid var(--line);font-size:.82rem;text-decoration:none;color:var(--tx);
+}
+.client-links a:hover{border-color:var(--line2);background:rgba(244,238,242,.09)}
+.client-links a svg{width:15px;height:15px}
+.client-links a.wa svg{stroke:var(--verde)}
+.pets{display:flex;flex-wrap:wrap;gap:6px}
+.pet{
+display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;
+background:rgba(249,177,227,.09);border:1px solid rgba(249,177,227,.22);font-size:.82rem;
+}
+.pet .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(249,177,227,.2)}
+.pet .dot svg{width:13px;height:13px;stroke:var(--rosa)}
+.pet b{font-weight:600}
+.pet span{color:var(--mut)}
+
+/* ---------- Agenda ---------- */
+.agenda-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.cal-head h2{text-transform:none}
+.cal-nav{display:flex;gap:4px;align-items:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-size:.76rem;color:var(--mut2);padding:4px 0 6px}
+.cal-day{
+position:relative;aspect-ratio:1/.86;border-radius:12px;border:1px solid transparent;
+background:rgba(244,238,242,.03);color:var(--tx);
+display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 9px;
+font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums;text-align:left;
+transition:background .12s,border-color .12s;
+}
+.cal-day:hover{background:rgba(244,238,242,.07);border-color:var(--line)}
+.cal-day.other{opacity:.25;pointer-events:none}
+.cal-day.today{border-color:rgba(254,221,89,.6);color:var(--amarelo)}
+.cal-day.selected{background:rgba(249,177,227,.16);border-color:var(--rosa);color:var(--tx)}
+.cal-dots{display:flex;gap:3px}
+.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--rosa)}
+.cal-dots i.done{background:var(--verde)}
+.cal-dots i.off{background:var(--mut2)}
+.day-panel .day-title{font:700 1.4rem/1.1 var(--disp);font-stretch:112%;letter-spacing:-.01em}
+.day-panel .day-sub{color:var(--mut);font-size:.88rem;margin:4px 0 16px}
+
+.aula-row .info .title{white-space:normal}
+.aula-row .notes{font-size:.82rem;color:var(--mut);margin-top:6px;white-space:normal}
+
+/* ---------- Financeiro ---------- */
+.ledger{display:flex;flex-direction:column}
+.ledger-row{
+display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.6fr) 120px 110px 110px 84px;
+gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);
+}
+.ledger-row:last-child{border-bottom:0}
+.ledger-row.head{font-size:.8rem;color:var(--mut2);padding-top:0}
+.ledger-row:not(.head):hover{background:rgba(244,238,242,.025)}
+.ledger-row .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger-row .money{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.ledger-row .act{display:flex;justify-content:flex-end}
+.ledger-row .desc{color:var(--mut)}
+
+.chart{display:flex;align-items:flex-end;gap:14px;height:220px;padding:28px 4px 0}
+.bar-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.bar-val{font-size:.78rem;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.bar{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:rgba(185,204,244,.22);min-height:6px}
+.bar-col.cur .bar{background:var(--grad)}
+.bar-col.cur .bar-val{color:var(--tx)}
+.bar-lbl{font-size:.8rem;color:var(--mut2)}
+.fin-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+
+/* ---------- Config ---------- */
+.cfg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cfg{display:flex;flex-direction:column;gap:10px}
+.cfg .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c3);border:1px solid var(--line)}
+.cfg p{color:var(--mut);font-size:.9rem;flex:1}
+.cfg .btn{align-self:flex-start}
+
+/* ---------- Modal / dialog ---------- */
 .modal{
-position:fixed;
-inset:0;
-z-index:200;
-background:rgba(12,8,9,.92);
-backdrop-filter:blur(8px);
-display:none;
-align-items:center;
-justify-content:center;
-padding:20px;
-overflow-y:auto;
+position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+padding:24px;background:rgba(12,8,9,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
 .modal.active{display:flex}
-.modal-content{
-background:var(--c2);
-border:1px solid var(--line);
-border-radius:var(--r);
-width:100%;
-max-width:600px;
-max-height:90vh;
-overflow-y:auto;
+.modal.active .dialog{animation:dlgIn .2s ease}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.dialog{
+width:100%;max-width:880px;max-height:calc(100dvh - 48px);
+display:flex;flex-direction:column;
+background:var(--c2);border:1px solid var(--line2);border-radius:24px;
+box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;
 }
-.modal-header{
-padding:20px;
+.dialog.sm{max-width:760px}
+.dialog form{display:flex;flex-direction:column;min-height:0;flex:1}
+.dlg-head{display:flex;align-items:center;gap:12px;padding:18px 20px 14px 24px;border-bottom:1px solid var(--line)}
+.dlg-head h2{flex:1}
+.dlg-steps{display:none;padding:12px 16px 0}
+.dlg-steps .seg{width:100%}
+.dlg-steps .seg button{flex:1}
+.dlg-body{
+flex:1;min-height:0;overflow:auto;
+display:grid;grid-template-columns:1fr 1fr;gap:0;
+}
+.dlg-section{padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dlg-section + .dlg-section{border-left:1px solid var(--line);background:rgba(244,238,242,.015)}
+.dlg-section > h3{font-size:.86rem;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:8px}
+.dlg-section > h3 svg{width:16px;height:16px;stroke:var(--rosa)}
+.dlg-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);background:var(--c2)}
+.dlg-foot .spacer{flex:1}
+.dlg-foot .hint{font-size:.8rem;color:var(--mut2)}
+
+/* pet tabs inside cliente dialog */
+.pet-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pet-tab{
+display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;
+border:1px solid var(--line2);background:none;color:var(--mut);font-size:.85rem;font-weight:600;max-width:150px;
+}
+.pet-tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pet-tab svg{width:14px;height:14px}
+.pet-tab.active{background:rgba(249,177,227,.14);border-color:rgba(249,177,227,.5);color:var(--tx)}
+.pet-tab.add{border-style:dashed}
+.pet-tab.add:hover{color:var(--tx);border-color:var(--rosa)}
+.pet-panel{display:none;flex-direction:column;gap:14px}
+.pet-panel.active{display:flex}
+.pet-panel-head{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.pet-panel-head b{font-size:.88rem;color:var(--mut);font-weight:600}
+
+/* ---------- Toast ---------- */
+.toast{
+position:fixed;left:50%;bottom:24px;z-index:400;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;
+background:var(--tx);color:var(--carvao);font-weight:600;font-size:.9rem;box-shadow:0 12px 40px rgba(0,0,0,.4);
+transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;stroke:#1f9d55;stroke-width:2.4}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+.dash{grid-template-columns:minmax(0,1fr)}
+.agenda-wrap{grid-template-columns:minmax(0,1fr)}
+.cfg-grid{grid-template-columns:1fr 1fr}
+.ledger-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.4fr) 110px 100px 104px 84px}
+}
+@media (max-width:1024px){
+body:not(.sb-collapsed) .sidebar{width:var(--sb-mini)}
+body .shell{margin-left:var(--sb-mini)}
+body .sb-brand span,body .nav-item span,body .sb-nav .sb-label,body .sb-next,body .sb-foot .demo{display:none}
+body .nav-item{justify-content:center;padding:0}
+body .nav-item .count{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;font-size:.68rem}
+body .sb-brand{justify-content:center;padding:4px 0}
+.collapse-btn{display:none}
+.main{padding:28px 24px 40px}
+}
+@media (max-width:760px){
+body{font-size:15px}
+.sidebar{display:none}
+.shell{margin-left:0!important}
+.main{padding:16px 16px calc(var(--tabbar) + var(--safe-b) + 24px)}
+
+.topbar{
+display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;
+padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));
+background:rgba(12,8,9,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 border-bottom:1px solid var(--line);
-display:flex;
-justify-content:space-between;
-align-items:center;
 }
-.modal-header h2{margin:0}
-.modal-close{
-background:none;
-border:0;
-color:var(--mut);
-font-size:1.5rem;
-cursor:pointer;
-padding:0;
-width:32px;
-height:32px;
-display:flex;
-align-items:center;
-justify-content:center;
-border-radius:4px;
-}
-.modal-close:hover{background:rgba(244,238,242,.08)}
-.modal-body{padding:20px}
-.modal-footer{
-padding:16px 20px;
+.topbar img{width:32px;height:32px;border-radius:50%}
+.topbar .ttl{flex:1;font:800 1.05rem/1 var(--disp);font-stretch:115%}
+.topbar .pill{font-size:.72rem;font-weight:600;color:var(--amarelo);background:rgba(254,221,89,.1);border:1px solid rgba(254,221,89,.25);padding:4px 9px;border-radius:999px}
+
+.tabbar{
+display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:110;
+height:calc(var(--tabbar) + var(--safe-b));padding-bottom:var(--safe-b);
+background:rgba(21,16,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 border-top:1px solid var(--line);
-display:flex;
-gap:12px;
-justify-content:flex-end;
 }
+.tabbar button{
+position:relative;background:none;border:0;color:var(--mut2);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.7rem;font-weight:600;
+}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.active{color:var(--tx)}
+.tabbar button.active svg{stroke:var(--rosa)}
+.tabbar button.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--grad)}
+.tabbar .count{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--vermelho);color:var(--carvao);font-size:.62rem;font-weight:800;display:grid;place-items:center}
+.tabbar .count:empty{display:none}
 
-.search-box{
-position:relative;
-margin-bottom:20px;
-}
-.search-box input{
-padding-left:40px;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23B3A8B0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
-background-repeat:no-repeat;
-background-position:12px center;
-}
+.page-head{margin-bottom:18px;align-items:center}
+.page-head h1{font-size:1.75rem}
+.page-head p{margin-top:4px;font-size:.9rem}
+.page-head .btn{flex:none}
+.panel{padding:16px;border-radius:18px}
 
-.table-responsive{
-overflow-x:auto;
-margin:0 -20px;
-padding:0 20px;
-}
-table{
-width:100%;
-border-collapse:collapse;
-font-size:.9rem;
-}
-thead{
-background:rgba(244,238,242,.04);
-}
-th{
-text-align:left;
-padding:12px;
-font-weight:600;
-text-transform:uppercase;
-font-size:.75rem;
-letter-spacing:.08em;
-color:var(--mut);
-border-bottom:1px solid var(--line);
-white-space:nowrap;
-}
-td{
-padding:12px;
-border-bottom:1px solid var(--line);
-}
-tbody tr:hover{
-background:rgba(244,238,242,.03);
-}
-.table-actions{
-display:flex;
-gap:8px;
-}
-.table-actions button{
-background:none;
-border:0;
-color:var(--mut);
-cursor:pointer;
-padding:4px 8px;
-border-radius:4px;
-font-size:.85rem;
-}
-.table-actions button:hover{
-background:rgba(244,238,242,.08);
-color:var(--tx);
-}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stat{padding:12px;border-radius:16px}
+.stat .label{font-size:.74rem;gap:5px}
+.stat .label svg{display:none}
+.stat .value{font-size:1.7rem;margin-top:6px}
+.stat .sub{display:none}
+#financeiro .stat .value{font-size:1.02rem;font-stretch:100%}
 
-.empty-state{
-text-align:center;
-padding:60px 20px;
-color:var(--mut);
-}
-.empty-state svg{
-width:80px;
-height:80px;
-margin:0 auto 20px;
-opacity:.3;
-}
-.empty-state p{
-font-size:1.1rem;
-margin-bottom:12px;
-}
+.tl-item{grid-template-columns:44px minmax(0,1fr);gap:10px}
+.tl-time{font-size:.9rem}
 
-.badge{
-display:inline-block;
-padding:4px 10px;
-border-radius:6px;
-font-size:.75rem;
-font-weight:600;
-text-transform:uppercase;
-letter-spacing:.05em;
-}
-.badge-success{background:rgba(34,197,94,.2);color:#4ade80}
-.badge-warning{background:rgba(251,191,36,.2);color:#fbbf24}
-.badge-danger{background:rgba(239,68,68,.2);color:#f87171}
-.badge-info{background:rgba(59,130,246,.2);color:#60a5fa}
+.toolbar .search{max-width:none;flex-basis:100%}
+.client-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.client{padding:16px;border-radius:18px}
 
-.chip{
-display:inline-block;
-padding:6px 12px;
-background:rgba(244,238,242,.08);
-border:1px solid var(--line);
-border-radius:6px;
-font-size:.8rem;
-color:var(--mut);
-margin:2px;
-}
-.chip-removable{
-padding-right:28px;
-position:relative;
-}
-.chip-removable button{
-position:absolute;
-right:4px;
-top:50%;
-transform:translateY(-50%);
-background:none;
-border:0;
-color:var(--mut);
-cursor:pointer;
-width:20px;
-height:20px;
-border-radius:4px;
-padding:0;
-display:flex;
-align-items:center;
-justify-content:center;
-}
-.chip-removable button:hover{
-background:rgba(244,238,242,.1);
-color:var(--tx);
-}
+.cal-grid{gap:4px}
+.cal-day{aspect-ratio:1;padding:5px;border-radius:10px;align-items:center;font-size:.85rem}
+.cal-dots i{width:5px;height:5px}
+.cal-head h2{font-size:1.1rem}
 
-.calendar{
-background:var(--c2);
-border:1px solid var(--line);
-border-radius:var(--r);
-padding:16px;
+.ledger-row.head{display:none}
+.ledger-row{
+grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cli money" "desc st" "due act";
+gap:4px 12px;padding:14px 4px;
 }
-.calendar-header{
-display:flex;
-justify-content:space-between;
-align-items:center;
-margin-bottom:20px;
-}
-.calendar-header h3{margin:0}
-.calendar-nav{
-display:flex;
-gap:8px;
-}
-.calendar-nav button{
-background:rgba(244,238,242,.08);
-border:0;
-color:var(--tx);
-width:32px;
-height:32px;
-border-radius:6px;
-cursor:pointer;
-display:flex;
-align-items:center;
-justify-content:center;
-}
-.calendar-nav button:hover{background:rgba(244,238,242,.12)}
-.calendar-grid{
-display:grid;
-grid-template-columns:repeat(7,1fr);
-gap:4px;
-}
-.calendar-day-header{
-text-align:center;
-font-size:.75rem;
-font-weight:600;
-color:var(--mut);
-padding:8px 4px;
-text-transform:uppercase;
-}
-.calendar-day{
-aspect-ratio:1;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-padding:4px;
-border-radius:6px;
-cursor:pointer;
-background:rgba(244,238,242,.03);
-border:1px solid transparent;
-font-size:.85rem;
-position:relative;
-}
-.calendar-day:hover{
-background:rgba(244,238,242,.08);
-border-color:var(--line);
-}
-.calendar-day.today{
-border-color:var(--amarelo);
-background:rgba(254,221,89,.1);
-}
-.calendar-day.has-events::after{
-content:'';
-position:absolute;
-bottom:4px;
-width:4px;
-height:4px;
-border-radius:50%;
-background:var(--rosa);
-}
-.calendar-day.other-month{
-opacity:.3;
-pointer-events:none;
-}
-.calendar-day.selected{
-background:var(--grad);
-color:var(--carvao);
-font-weight:700;
-}
+.ledger-row .cli{grid-area:cli;font-weight:600}
+.ledger-row .desc{grid-area:desc;font-size:.86rem}
+.ledger-row .money{grid-area:money}
+.ledger-row .due{grid-area:due;font-size:.82rem;color:var(--mut)}
+.ledger-row .st{grid-area:st;justify-self:end}
+.ledger-row .act{grid-area:act}
+.ledger-row .due::before{content:"Vence "}
+.chart{height:180px;gap:8px}
+.bar-val{font-size:.68rem}
 
-.event-list{
-margin-top:24px;
-}
-.event-item{
-background:rgba(244,238,242,.04);
-border:1px solid var(--line);
-border-radius:8px;
-padding:14px;
-margin-bottom:10px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-}
-.event-item-info{flex:1}
-.event-item-time{
-font-weight:600;
-color:var(--amarelo);
-margin-bottom:4px;
-font-size:.9rem;
-}
-.event-item-title{
-font-weight:600;
-margin-bottom:2px;
-}
-.event-item-subtitle{
-font-size:.85rem;
-color:var(--mut);
-}
+.cfg-grid{grid-template-columns:1fr}
+.cfg .btn{align-self:stretch}
 
-.tabs{
-display:flex;
-gap:4px;
-border-bottom:1px solid var(--line);
-margin-bottom:24px;
-}
-.tab{
-background:none;
-border:0;
-color:var(--mut);
-padding:12px 20px;
-font:600 .9rem/1 var(--sans);
-cursor:pointer;
-border-bottom:2px solid transparent;
-transition:all .2s;
-}
-.tab:hover{color:var(--tx)}
-.tab.active{
-color:var(--tx);
-border-bottom-color:var(--amarelo);
-}
-.tab-content{display:none}
-.tab-content.active{display:block}
+.row{padding:10px 12px}
+.panel-head{flex-wrap:wrap}
+#pag-filter{width:100%}
+#pag-filter button{flex:1}
+.dlg-section{gap:12px}
+.pet-panel{gap:12px}
+.pet-panel-head{min-height:30px}
 
-.summary-grid{
-display:grid;
-gap:16px;
-margin-bottom:24px;
-}
-@media(min-width:768px){
-.summary-grid{grid-template-columns:repeat(3,1fr)}
-}
+/* inputs at 16px avoid iOS zoom */
+.form-control{font-size:16px;min-height:46px}
 
-.chart-simple{
-display:flex;
-align-items:flex-end;
-gap:12px;
-height:200px;
-padding:20px;
-background:rgba(244,238,242,.03);
-border:1px solid var(--line);
-border-radius:var(--r);
+/* dialog as bottom sheet with steps */
+.modal{padding:0;align-items:flex-end}
+.dialog,.dialog.sm{
+max-width:none;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);
+border-radius:22px 22px 0 0;border-bottom:0;
 }
-.chart-bar{
-flex:1;
-background:var(--grad);
-border-radius:6px 6px 0 0;
-min-height:20px;
-position:relative;
-display:flex;
-flex-direction:column;
-justify-content:flex-end;
-align-items:center;
-}
-.chart-bar-label{
-position:absolute;
-bottom:-24px;
-font-size:.7rem;
-color:var(--mut);
-text-align:center;
-white-space:nowrap;
-}
-.chart-bar-value{
-font-size:.75rem;
-font-weight:600;
-color:var(--carvao);
-padding:4px;
-}
+.modal.active .dialog{animation:sheetIn .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.dlg-head{padding:14px 12px 10px 18px}
+.dlg-head h2{font-size:1.1rem}
+.dlg-steps{display:block}
+.dlg-body{grid-template-columns:1fr}
+.dlg-section{display:none;padding:16px 18px}
+.dlg-section.on{display:flex}
+.dlg-section + .dlg-section{border-left:0;background:none}
+.dlg-section > h3{display:none}
+.dlg-foot{padding:12px 16px calc(12px + var(--safe-b))}
+.dlg-foot .hint{display:none}
+.dlg-foot .btn{flex:1}
+.dlg-foot .spacer{display:none}
 
-.action-bar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-margin-bottom:20px;
-gap:12px;
-flex-wrap:wrap;
+.grid.g3,.grid.g-3-2{grid-template-columns:1fr 1fr}
+.grid.g3 > .wide,.grid.g-3-2 > .wide{grid-column:1/-1}
+.toast{bottom:calc(var(--tabbar) + var(--safe-b) + 16px)}
 }
-
-.pet-list{
-display:flex;
-flex-wrap:wrap;
-gap:8px;
-margin-top:8px;
+@media (max-width:300px){
+.grid.g2:not(.keep){grid-template-columns:1fr}
 }
-.pet-item{
-background:rgba(249,177,227,.15);
-border:1px solid rgba(249,177,227,.3);
-border-radius:6px;
-padding:6px 10px;
-font-size:.85rem;
-color:var(--rosa);
-display:flex;
-align-items:center;
-gap:6px;
+/* telas baixas: formulário compacto para caber sem rolagem */
+@media (max-width:760px) and (max-height:700px){
+.dlg-head{padding:10px 10px 8px 16px}
+.dlg-steps{padding:8px 12px 0}
+.dlg-section{padding:12px 16px;gap:9px}
+.pet-panel{gap:9px}
+.pet-panel-head{min-height:28px}
+.field{gap:3px}
+.field label{font-size:.78rem}
+.grid{gap:10px}
+.form-control{min-height:40px;padding:7px 10px}
+textarea.form-control{min-height:60px}
+#cliente-obs{min-height:52px}
+.dlg-foot{padding:10px 12px calc(10px + var(--safe-b))}
+.dlg-foot .btn{min-height:42px}
 }
-
-@media(max-width:768px){
-.header-content{padding:12px 16px}
-.logo b{font-size:.9rem}
-.logo small{display:none}
-.nav{width:100%;justify-content:space-between}
-.nav button{padding:8px 10px;font-size:.8rem}
-h1{font-size:1.6rem}
-h2{font-size:1.3rem}
-.main{padding:16px}
-.card{padding:16px}
-.stat-card .value{font-size:2rem}
-.modal-content{max-width:100%;margin:0}
-.table-responsive{margin:0;padding:0}
-table{font-size:.85rem}
-th,td{padding:8px}
-.form-row{grid-template-columns:1fr!important}
-.modal-footer{flex-direction:column-reverse}
-.modal-footer button{width:100%}
-.action-bar{flex-direction:column;align-items:stretch}
-.action-bar .btn{width:100%}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
-<div class="app">
-<div class="banner">
-<strong>⚠️ Demonstração</strong> · Os dados são salvos apenas neste navegador
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><circle cx="16" cy="14" r="1.2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="7" cy="9" rx="1.8" ry="2.3"/><ellipse cx="17" cy="9" rx="1.8" ry="2.3"/><ellipse cx="10" cy="5.5" rx="1.7" ry="2.2"/><ellipse cx="14" cy="5.5" rx="1.7" ry="2.2"/><path d="M12 11.5c-2.6 0-5 3.2-5 5.6 0 1.7 1.3 2.4 2.6 2.4 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.3 0 2.6-.7 2.6-2.4 0-2.4-2.4-5.6-5-5.6z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h11a5 5 0 0 1 5 5v1"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9.5 4v16M15 10l-2 2 2 2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></symbol>
+</defs>
+</svg>
 
-<header class="header">
-<div class="header-content">
-<a href="../" class="logo">
-<img src="../logo-circ.png" alt="Colt">
-<span>
-<b>Colt Sistema</b>
-<small>Gerenciamento</small>
-</span>
+<!-- Sidebar (desktop/tablet) -->
+<aside class="sidebar" aria-label="Menu principal">
+<a href="../" class="sb-brand" title="Colt Adestramento">
+<img src="../logo-circ.png" alt="">
+<span><b>Colt</b><small>Painel do adestrador</small></span>
 </a>
-<nav class="nav">
-<button onclick="showPage('dashboard')" data-page="dashboard" class="active">Dashboard</button>
-<button onclick="showPage('clientes')" data-page="clientes">Clientes</button>
-<button onclick="showPage('agenda')" data-page="agenda">Agenda</button>
-<button onclick="showPage('financeiro')" data-page="financeiro">Financeiro</button>
-<button onclick="showPage('config')" data-page="config">Configurações</button>
+<nav class="sb-nav">
+<div class="sb-label">Rotina</div>
+<button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')" title="Início"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
+<button class="nav-item" data-page="agenda" onclick="showPage('agenda')" title="Agenda"><svg class="i"><use href="#i-cal"/></svg><span>Agenda</span></button>
+<button class="nav-item" data-page="clientes" onclick="showPage('clientes')" title="Clientes"><svg class="i"><use href="#i-users"/></svg><span>Clientes</span></button>
+<button class="nav-item" data-page="financeiro" onclick="showPage('financeiro')" title="Financeiro"><svg class="i"><use href="#i-wallet"/></svg><span>Financeiro</span><b class="count" data-count="atrasados"></b></button>
 </nav>
+<div class="sb-next" id="sb-next"></div>
+<div class="sb-foot">
+<button class="nav-item" data-page="config" onclick="showPage('config')" title="Configurações"><svg class="i"><use href="#i-gear"/></svg><span>Configurações</span></button>
+<a class="nav-item" href="../" title="Voltar ao site"><svg class="i"><use href="#i-back"/></svg><span>Voltar ao site</span></a>
+<button class="nav-item collapse-btn" onclick="toggleSidebar()" title="Recolher menu" aria-label="Recolher menu"><svg class="i"><use href="#i-panel"/></svg><span>Recolher menu</span></button>
+<p class="demo"><b>Demonstração.</b> Os dados ficam salvos só neste navegador.</p>
 </div>
+</aside>
+
+<div class="shell">
+<!-- Topbar (mobile) -->
+<header class="topbar">
+<img src="../logo-circ.png" alt="">
+<span class="ttl" id="topbar-title">Início</span>
+<span class="pill" title="Os dados ficam salvos só neste navegador">Demo</span>
 </header>
 
 <main class="main">
-<!-- Dashboard Page -->
-<div id="dashboard" class="page active">
-<h1>Dashboard</h1>
-<p class="lede">Visão geral do sistema</p>
-
-<div class="summary-grid">
-<div class="stat-card">
-<div class="label">Clientes Ativos</div>
-<div class="value" id="stat-clientes">0</div>
-<div class="sub">cadastrados no sistema</div>
+<!-- Início -->
+<section id="dashboard" class="page active">
+<div class="page-head">
+<div>
+<h1 id="greet">Bom dia</h1>
+<p id="greet-sub"></p>
 </div>
-<div class="stat-card">
-<div class="label">Pets em Treino</div>
-<div class="value" id="stat-pets">0</div>
-<div class="sub">em programas ativos</div>
-</div>
-<div class="stat-card">
-<div class="label">Aulas Hoje</div>
-<div class="value" id="stat-aulas-hoje">0</div>
-<div class="sub">agendadas para hoje</div>
-</div>
+<button class="btn" onclick="openAulaModal(null, todayISO())"><svg class="i"><use href="#i-plus"/></svg>Agendar aula</button>
 </div>
 
-<div class="cards">
-<div class="card">
-<h3>Aulas de Hoje</h3>
+<div class="stats">
+<div class="stat amarelo"><div class="label"><svg class="i"><use href="#i-clock"/></svg>Aulas hoje</div><div class="value" id="stat-aulas-hoje">0</div><div class="sub">agendadas para hoje</div></div>
+<div class="stat rosa"><div class="label"><svg class="i"><use href="#i-paw"/></svg>Pets</div><div class="value" id="stat-pets">0</div><div class="sub">em acompanhamento</div></div>
+<div class="stat azul"><div class="label"><svg class="i"><use href="#i-users"/></svg>Clientes</div><div class="value" id="stat-clientes">0</div><div class="sub">tutores cadastrados</div></div>
+</div>
+
+<div class="dash">
+<div class="col">
+<div class="panel">
+<div class="panel-head"><h2>Hoje</h2><button class="link" onclick="showPage('agenda')">Ver agenda</button></div>
 <div id="dashboard-aulas-hoje"></div>
 </div>
-<div class="card">
-<h3>Próximas Aulas</h3>
+</div>
+<div class="col">
+<div class="panel">
+<div class="panel-head"><h2>Próximas aulas</h2></div>
 <div id="dashboard-proximas"></div>
 </div>
-<div class="card">
-<h3>Pendências Financeiras</h3>
+<div class="panel">
+<div class="panel-head"><h2>Cobranças em aberto</h2><button class="link" onclick="showPage('financeiro')">Financeiro</button></div>
 <div id="dashboard-financeiro"></div>
 </div>
 </div>
 </div>
+</section>
 
-<!-- Clientes Page -->
-<div id="clientes" class="page">
-<div class="action-bar">
-<div>
-<h1>Clientes</h1>
-<p class="lede">Gerenciar tutores e pets</p>
+<!-- Clientes -->
+<section id="clientes" class="page">
+<div class="page-head">
+<div><h1>Clientes</h1><p id="clientes-sub">Tutores e seus pets</p></div>
+<button class="btn" onclick="openClienteModal()"><svg class="i"><use href="#i-plus"/></svg>Novo cliente</button>
 </div>
-<button class="btn" onclick="openClienteModal()">+ Novo Cliente</button>
+<div class="toolbar">
+<label class="search">
+<svg class="i"><use href="#i-users"/></svg>
+<input type="search" class="form-control" placeholder="Buscar por tutor, pet, telefone ou bairro" id="search-clientes" oninput="renderClientes()" aria-label="Buscar clientes">
+</label>
 </div>
-
-<div class="search-box">
-<input type="text" class="form-control" placeholder="Buscar cliente..." id="search-clientes" oninput="filterClientes()">
-</div>
-
 <div id="clientes-list"></div>
-</div>
+</section>
 
-<!-- Agenda Page -->
-<div id="agenda" class="page">
-<h1>Agenda</h1>
-<p class="lede">Calendário e aulas agendadas</p>
+<!-- Agenda -->
+<section id="agenda" class="page">
+<div class="page-head">
+<div><h1>Agenda</h1><p>Toque em um dia para ver as aulas</p></div>
+<button class="btn" onclick="openAulaModal(null, state.selectedDate)"><svg class="i"><use href="#i-plus"/></svg>Nova aula</button>
+</div>
+<div class="toolbar">
+<div class="seg" role="tablist">
+<button class="active" data-tab="calendario" onclick="showAgendaTab('calendario')">Calendário</button>
+<button data-tab="lista" onclick="showAgendaTab('lista')">Lista</button>
+</div>
+</div>
+<div id="tab-calendario" class="tab-content">
+<div class="agenda-wrap">
+<div class="panel" id="calendar"></div>
+<div class="panel day-panel" id="day-panel"></div>
+</div>
+</div>
+<div id="tab-lista" class="tab-content" hidden>
+<div class="toolbar">
+<input type="date" class="form-control" style="max-width:220px" id="filter-date" onchange="renderAulasList()" aria-label="Filtrar por data">
+<button class="btn btn-ghost btn-sm" onclick="document.getElementById('filter-date').value='';renderAulasList()">Limpar filtro</button>
+</div>
+<div id="aulas-list" class="row-list"></div>
+</div>
+</section>
 
-<div class="tabs">
-<button class="tab active" onclick="showAgendaTab('calendario')">Calendário</button>
-<button class="tab" onclick="showAgendaTab('lista')">Lista</button>
+<!-- Financeiro -->
+<section id="financeiro" class="page">
+<div class="page-head">
+<div><h1>Financeiro</h1><p>Cobranças e recebimentos</p></div>
+<button class="btn" onclick="openPagamentoModal()"><svg class="i"><use href="#i-plus"/></svg>Nova cobrança</button>
 </div>
-
-<div id="tab-calendario" class="tab-content active">
-<div class="calendar" id="calendar"></div>
+<div class="stats">
+<div class="stat verde"><div class="label">Recebido no mês</div><div class="value" id="stat-recebido">R$ 0</div></div>
+<div class="stat amarelo-v"><div class="label">A receber</div><div class="value" id="stat-a-receber">R$ 0</div></div>
+<div class="stat vermelho"><div class="label">Em atraso</div><div class="value" id="stat-atrasado">R$ 0</div></div>
 </div>
-
-<div id="tab-lista" class="tab-content">
-<div class="action-bar">
-<input type="date" class="form-control" style="max-width:200px" id="filter-date" onchange="filterAulas()">
-<button class="btn" onclick="openAulaModal()">+ Nova Aula</button>
+<div class="fin-grid">
+<div class="panel">
+<div class="panel-head">
+<h2>Cobranças</h2>
+<div class="seg" id="pag-filter">
+<button class="active" data-f="todos" onclick="setPagFilter('todos')">Todas</button>
+<button data-f="aberto" onclick="setPagFilter('aberto')">Em aberto</button>
+<button data-f="pago" onclick="setPagFilter('pago')">Pagas</button>
 </div>
-<div id="aulas-list"></div>
-</div>
-</div>
-
-<!-- Financeiro Page -->
-<div id="financeiro" class="page">
-<h1>Financeiro</h1>
-<p class="lede">Pagamentos e resumo mensal</p>
-
-<div class="summary-grid">
-<div class="stat-card">
-<div class="label">Recebido Este Mês</div>
-<div class="value" id="stat-recebido">R$ 0</div>
-</div>
-<div class="stat-card">
-<div class="label">A Receber</div>
-<div class="value" id="stat-a-receber">R$ 0</div>
-</div>
-<div class="stat-card">
-<div class="label">Em Atraso</div>
-<div class="value" id="stat-atrasado">R$ 0</div>
-</div>
-</div>
-
-<div class="card">
-<div class="action-bar">
-<h3>Cobranças</h3>
-<button class="btn btn-sm" onclick="openPagamentoModal()">+ Nova Cobrança</button>
 </div>
 <div id="pagamentos-list"></div>
 </div>
+<div class="panel">
+<div class="panel-head"><h2>Recebido por mês</h2><span class="muted" style="font-size:.84rem">Últimos 6 meses</span></div>
+<div class="chart" id="chart-mensal"></div>
+</div>
+</div>
+</section>
 
-<div class="card">
-<h3>Resumo Mensal</h3>
-<div class="chart-simple" id="chart-mensal"></div>
+<!-- Configurações -->
+<section id="config" class="page">
+<div class="page-head"><div><h1>Configurações</h1><p>Backup e restauração dos dados</p></div></div>
+<div class="cfg-grid">
+<div class="panel cfg">
+<div class="ic"><svg class="i"><use href="#i-down"/></svg></div>
+<h3>Exportar backup</h3>
+<p>Baixa um arquivo JSON com clientes, aulas e cobranças.</p>
+<button class="btn" onclick="exportData()">Exportar dados</button>
+</div>
+<div class="panel cfg">
+<div class="ic"><svg class="i"><use href="#i-up"/></svg></div>
+<h3>Importar backup</h3>
+<p>Substitui os dados atuais pelos de um arquivo de backup.</p>
+<input type="file" id="import-file" accept=".json" hidden onchange="importData(event)">
+<button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Escolher arquivo</button>
+</div>
+<div class="panel cfg">
+<div class="ic"><svg class="i"><use href="#i-reset"/></svg></div>
+<h3>Restaurar exemplo</h3>
+<p>Apaga tudo e carrega novamente os dados de demonstração.</p>
+<button class="btn btn-danger" onclick="confirmResetData()">Restaurar dados de exemplo</button>
 </div>
 </div>
-
-<!-- Config Page -->
-<div id="config" class="page">
-<h1>Configurações</h1>
-<p class="lede">Backup e restauração de dados</p>
-
-<div class="cards">
-<div class="card">
-<h3>Backup dos Dados</h3>
-<p style="color:var(--mut);margin-bottom:16px">Exporte todos os dados do sistema em formato JSON.</p>
-<button class="btn" onclick="exportData()">📥 Exportar Dados</button>
-</div>
-
-<div class="card">
-<h3>Importar Dados</h3>
-<p style="color:var(--mut);margin-bottom:16px">Importe dados de um arquivo JSON de backup.</p>
-<input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-<button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📤 Importar Dados</button>
-</div>
-
-<div class="card">
-<h3>Restaurar Dados de Exemplo</h3>
-<p style="color:var(--mut);margin-bottom:16px">Apaga todos os dados atuais e carrega os dados de exemplo novamente.</p>
-<button class="btn btn-danger" onclick="confirmResetData()">🔄 Restaurar Dados de Exemplo</button>
-</div>
-</div>
-</div>
+</section>
 </main>
 </div>
 
+<!-- Tabbar (mobile) -->
+<nav class="tabbar" aria-label="Menu principal">
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')"><svg class="i"><use href="#i-home"/></svg>Início</button>
+<button data-page="agenda" onclick="showPage('agenda')"><svg class="i"><use href="#i-cal"/></svg>Agenda</button>
+<button data-page="clientes" onclick="showPage('clientes')"><svg class="i"><use href="#i-users"/></svg>Clientes</button>
+<button data-page="financeiro" onclick="showPage('financeiro')"><svg class="i"><use href="#i-wallet"/></svg>Financeiro<b class="count" data-count="atrasados"></b></button>
+<button data-page="config" onclick="showPage('config')"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
+</nav>
+
 <!-- Modal Cliente -->
-<div id="modal-cliente" class="modal">
-<div class="modal-content">
-<div class="modal-header">
-<h2 id="modal-cliente-title">Novo Cliente</h2>
-<button class="modal-close" onclick="closeClienteModal()">×</button>
+<div id="modal-cliente" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-cliente-title">
+<div class="dialog">
+<form id="form-cliente" onsubmit="saveCliente(event)" novalidate>
+<div class="dlg-head">
+<h2 id="modal-cliente-title">Novo cliente</h2>
+<button type="button" class="icon-btn" onclick="closeModal('modal-cliente')" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
-<div class="modal-body">
-<form id="form-cliente" onsubmit="saveCliente(event)">
+<div class="dlg-steps"><div class="seg">
+<button type="button" data-step="0" class="active">Tutor</button>
+<button type="button" data-step="1">Pets</button>
+</div></div>
+<div class="dlg-body">
 <input type="hidden" id="cliente-id">
-
-<div class="form-group">
-<label>Nome do Tutor *</label>
-<input type="text" class="form-control" id="cliente-nome" required>
+<div class="dlg-section on" data-section="0">
+<h3><svg class="i"><use href="#i-users"/></svg>Tutor</h3>
+<div class="field"><label for="cliente-nome">Nome do tutor <span class="req">*</span></label><input type="text" class="form-control" id="cliente-nome" required autocomplete="name"></div>
+<div class="grid g2">
+<div class="field"><label for="cliente-whatsapp">WhatsApp</label><input type="tel" class="form-control" id="cliente-whatsapp" placeholder="(54) 99999-9999" inputmode="tel"></div>
+<div class="field"><label for="cliente-email">E-mail</label><input type="email" class="form-control" id="cliente-email" inputmode="email"></div>
 </div>
-
-<div class="form-row">
-<div class="form-group">
-<label>WhatsApp</label>
-<input type="tel" class="form-control" id="cliente-whatsapp" placeholder="(54) 99999-9999">
+<div class="grid g2">
+<div class="field"><label for="cliente-bairro">Bairro</label><input type="text" class="form-control" id="cliente-bairro"></div>
+<div class="field"><label for="cliente-endereco">Endereço</label><input type="text" class="form-control" id="cliente-endereco"></div>
 </div>
-<div class="form-group">
-<label>E-mail</label>
-<input type="email" class="form-control" id="cliente-email">
+<div class="field"><label for="cliente-obs">Observações</label><textarea class="form-control" id="cliente-obs" rows="3" placeholder="Disponibilidade, preferências…"></textarea></div>
 </div>
-</div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Bairro</label>
-<input type="text" class="form-control" id="cliente-bairro">
-</div>
-<div class="form-group">
-<label>Endereço</label>
-<input type="text" class="form-control" id="cliente-endereco">
-</div>
-</div>
-
-<div class="form-group">
-<label>Observações</label>
-<textarea class="form-control" id="cliente-obs"></textarea>
-</div>
-
-<h3 style="margin-top:24px;margin-bottom:16px">Pets</h3>
+<div class="dlg-section" data-section="1">
+<h3><svg class="i"><use href="#i-paw"/></svg>Pets</h3>
+<div class="pet-tabs" id="pet-tabs"></div>
 <div id="pets-container"></div>
-<button type="button" class="btn btn-secondary btn-sm" onclick="addPetField()">+ Adicionar Pet</button>
-
-<div class="modal-footer">
-<button type="button" class="btn btn-secondary" onclick="closeClienteModal()">Cancelar</button>
-<button type="submit" class="btn">Salvar</button>
+</div>
+</div>
+<div class="dlg-foot">
+<span class="hint">Campos com * são obrigatórios</span><span class="spacer"></span>
+<button type="button" class="btn btn-secondary" onclick="closeModal('modal-cliente')">Cancelar</button>
+<button type="submit" class="btn">Salvar cliente</button>
 </div>
 </form>
 </div>
 </div>
-</div>
 
 <!-- Modal Aula -->
-<div id="modal-aula" class="modal">
-<div class="modal-content">
-<div class="modal-header">
-<h2 id="modal-aula-title">Nova Aula</h2>
-<button class="modal-close" onclick="closeAulaModal()">×</button>
+<div id="modal-aula" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-aula-title">
+<div class="dialog">
+<form id="form-aula" onsubmit="saveAula(event)" novalidate>
+<div class="dlg-head">
+<h2 id="modal-aula-title">Nova aula</h2>
+<button type="button" class="icon-btn" onclick="closeModal('modal-aula')" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
-<div class="modal-body">
-<form id="form-aula" onsubmit="saveAula(event)">
+<div class="dlg-steps"><div class="seg">
+<button type="button" data-step="0" class="active">Quem e quando</button>
+<button type="button" data-step="1">Detalhes</button>
+</div></div>
+<div class="dlg-body">
 <input type="hidden" id="aula-id">
-
-<div class="form-row">
-<div class="form-group">
-<label>Cliente *</label>
-<select class="form-control" id="aula-cliente" required onchange="updatePetSelect()">
-<option value="">Selecione...</option>
-</select>
-</div>
-<div class="form-group">
-<label>Pet *</label>
-<select class="form-control" id="aula-pet" required>
-<option value="">Selecione...</option>
-</select>
+<div class="dlg-section on" data-section="0">
+<h3><svg class="i"><use href="#i-cal"/></svg>Quem e quando</h3>
+<div class="field"><label for="aula-cliente">Cliente <span class="req">*</span></label><select class="form-control" id="aula-cliente" required onchange="updatePetSelect()"><option value="">Selecione…</option></select></div>
+<div class="field"><label for="aula-pet">Pet <span class="req">*</span></label><select class="form-control" id="aula-pet" required><option value="">Selecione…</option></select></div>
+<div class="grid g-3-2">
+<div class="field wide"><label for="aula-data">Data <span class="req">*</span></label><input type="date" class="form-control" id="aula-data" required></div>
+<div class="field"><label for="aula-hora">Horário <span class="req">*</span></label><input type="time" class="form-control" id="aula-hora" required></div>
+<div class="field"><label for="aula-duracao">Duração (min)</label><input type="number" class="form-control" id="aula-duracao" value="60" min="15" step="15" inputmode="numeric"></div>
 </div>
 </div>
-
-<div class="form-row triple">
-<div class="form-group">
-<label>Data *</label>
-<input type="date" class="form-control" id="aula-data" required>
+<div class="dlg-section" data-section="1">
+<h3><svg class="i"><use href="#i-edit"/></svg>Detalhes</h3>
+<div class="grid g2">
+<div class="field"><label for="aula-local">Local</label><input type="text" class="form-control" id="aula-local" placeholder="Casa do tutor, praça…"></div>
+<div class="field"><label for="aula-tipo">Tipo ou pacote</label><input type="text" class="form-control" id="aula-tipo" placeholder="Obediência básica"></div>
 </div>
-<div class="form-group">
-<label>Horário *</label>
-<input type="time" class="form-control" id="aula-hora" required>
-</div>
-<div class="form-group">
-<label>Duração (min)</label>
-<input type="number" class="form-control" id="aula-duracao" value="60">
-</div>
-</div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Local</label>
-<input type="text" class="form-control" id="aula-local" placeholder="Ex: Casa do tutor, Praça Dante...">
-</div>
-<div class="form-group">
-<label>Tipo/Pacote</label>
-<input type="text" class="form-control" id="aula-tipo" placeholder="Ex: Obediência básica">
-</div>
-</div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Status</label>
+<div class="field"><label for="aula-status">Status</label>
 <select class="form-control" id="aula-status">
 <option value="agendada">Agendada</option>
 <option value="realizada">Realizada</option>
 <option value="cancelada">Cancelada</option>
 <option value="falta">Falta</option>
-</select>
+</select></div>
+<div class="field"><label for="aula-notas">Progresso do pet</label><textarea class="form-control" id="aula-notas" rows="3" placeholder="O que foi trabalhado, pontos de atenção…"></textarea></div>
 </div>
 </div>
-
-<div class="form-group">
-<label>Observações sobre o progresso</label>
-<textarea class="form-control" id="aula-notas"></textarea>
-</div>
-
-<div class="modal-footer">
-<button type="button" class="btn btn-secondary" onclick="closeAulaModal()">Cancelar</button>
-<button type="submit" class="btn">Salvar</button>
+<div class="dlg-foot">
+<span class="hint">Campos com * são obrigatórios</span><span class="spacer"></span>
+<button type="button" class="btn btn-secondary" onclick="closeModal('modal-aula')">Cancelar</button>
+<button type="submit" class="btn">Salvar aula</button>
 </div>
 </form>
-</div>
 </div>
 </div>
 
 <!-- Modal Pagamento -->
-<div id="modal-pagamento" class="modal">
-<div class="modal-content">
-<div class="modal-header">
-<h2 id="modal-pagamento-title">Nova Cobrança</h2>
-<button class="modal-close" onclick="closePagamentoModal()">×</button>
+<div id="modal-pagamento" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-pagamento-title">
+<div class="dialog sm">
+<form id="form-pagamento" onsubmit="savePagamento(event)" novalidate>
+<div class="dlg-head">
+<h2 id="modal-pagamento-title">Nova cobrança</h2>
+<button type="button" class="icon-btn" onclick="closeModal('modal-pagamento')" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
-<div class="modal-body">
-<form id="form-pagamento" onsubmit="savePagamento(event)">
+<div class="dlg-steps"><div class="seg">
+<button type="button" data-step="0" class="active">Cobrança</button>
+<button type="button" data-step="1">Recebimento</button>
+</div></div>
+<div class="dlg-body">
 <input type="hidden" id="pagamento-id">
-
-<div class="form-group">
-<label>Cliente *</label>
-<select class="form-control" id="pagamento-cliente" required>
-<option value="">Selecione...</option>
-</select>
-</div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Descrição *</label>
-<input type="text" class="form-control" id="pagamento-descricao" required placeholder="Ex: Pacote 4 aulas">
-</div>
-<div class="form-group">
-<label>Valor *</label>
-<input type="number" class="form-control" id="pagamento-valor" required step="0.01" min="0" placeholder="0,00">
+<div class="dlg-section on" data-section="0">
+<h3><svg class="i"><use href="#i-wallet"/></svg>Cobrança</h3>
+<div class="field"><label for="pagamento-cliente">Cliente <span class="req">*</span></label><select class="form-control" id="pagamento-cliente" required><option value="">Selecione…</option></select></div>
+<div class="field"><label for="pagamento-descricao">Descrição <span class="req">*</span></label><input type="text" class="form-control" id="pagamento-descricao" required placeholder="Pacote 4 aulas"></div>
+<div class="grid g2 keep">
+<div class="field"><label for="pagamento-valor">Valor (R$) <span class="req">*</span></label><input type="number" class="form-control" id="pagamento-valor" required step="0.01" min="0" placeholder="0,00" inputmode="decimal"></div>
+<div class="field"><label for="pagamento-vencimento">Vencimento <span class="req">*</span></label><input type="date" class="form-control" id="pagamento-vencimento" required></div>
 </div>
 </div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Data de Vencimento *</label>
-<input type="date" class="form-control" id="pagamento-vencimento" required>
-</div>
-<div class="form-group">
-<label>Status</label>
-<select class="form-control" id="pagamento-status">
+<div class="dlg-section" data-section="1">
+<h3><svg class="i"><use href="#i-check"/></svg>Recebimento</h3>
+<div class="grid g2 keep">
+<div class="field"><label for="pagamento-status">Status</label>
+<select class="form-control" id="pagamento-status" onchange="onPagStatus()">
 <option value="pendente">Pendente</option>
 <option value="pago">Pago</option>
 <option value="atrasado">Atrasado</option>
-</select>
-</div>
-</div>
-
-<div class="form-row">
-<div class="form-group">
-<label>Forma de Pagamento</label>
+</select></div>
+<div class="field"><label for="pagamento-forma">Forma</label>
 <select class="form-control" id="pagamento-forma">
-<option value="">Não definido</option>
+<option value="">Não definida</option>
 <option value="pix">Pix</option>
 <option value="dinheiro">Dinheiro</option>
 <option value="cartao">Cartão</option>
-</select>
+</select></div>
 </div>
-<div class="form-group">
-<label>Data de Pagamento</label>
-<input type="date" class="form-control" id="pagamento-data-pag">
+<div class="field"><label for="pagamento-data-pag">Data do pagamento</label><input type="date" class="form-control" id="pagamento-data-pag"></div>
+<div class="field"><label for="pagamento-obs">Observações</label><textarea class="form-control" id="pagamento-obs" rows="2"></textarea></div>
 </div>
 </div>
-
-<div class="form-group">
-<label>Observações</label>
-<textarea class="form-control" id="pagamento-obs"></textarea>
-</div>
-
-<div class="modal-footer">
-<button type="button" class="btn btn-secondary" onclick="closePagamentoModal()">Cancelar</button>
-<button type="submit" class="btn">Salvar</button>
+<div class="dlg-foot">
+<span class="hint">Campos com * são obrigatórios</span><span class="spacer"></span>
+<button type="button" class="btn btn-secondary" onclick="closeModal('modal-pagamento')">Cancelar</button>
+<button type="submit" class="btn">Salvar cobrança</button>
 </div>
 </form>
 </div>
 </div>
-</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="i"><use href="#i-check"/></svg><span></span></div>
 
 <script>
 // Estado da aplicação
@@ -1048,10 +917,15 @@ clientes: [],
 aulas: [],
 pagamentos: [],
 currentCalendarDate: new Date(),
-editingCliente: null,
-editingAula: null,
-editingPagamento: null
+selectedDate: null,
+pagFilter: 'todos'
 };
+
+// Data local em YYYY-MM-DD (evita o deslocamento de fuso do toISOString)
+function iso(d) {
+return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function todayISO() { return iso(new Date()); }
 
 // Dados de exemplo (seed)
 const SEED_DATA = {
@@ -1170,7 +1044,7 @@ let aulaId = 1;
 for (let i = 7; i > 0; i--) {
 const date = new Date(today);
 date.setDate(date.getDate() - i);
-const dateStr = date.toISOString().split('T')[0];
+const dateStr = iso(date);
 
 if (Math.random() > 0.3) {
 aulas.push({
@@ -1193,7 +1067,7 @@ aulas.push({
 id: `a${aulaId++}`,
 clienteId: '2',
 petId: 'p2',
-data: today.toISOString().split('T')[0],
+data: iso(today),
 hora: '09:30',
 duracao: 60,
 local: 'Praça Dante Alighieri',
@@ -1206,7 +1080,7 @@ aulas.push({
 id: `a${aulaId++}`,
 clienteId: '3',
 petId: 'p4',
-data: today.toISOString().split('T')[0],
+data: iso(today),
 hora: '14:00',
 duracao: 60,
 local: 'Casa do tutor',
@@ -1219,7 +1093,7 @@ notas: ''
 for (let i = 1; i <= 14; i++) {
 const date = new Date(today);
 date.setDate(date.getDate() + i);
-const dateStr = date.toISOString().split('T')[0];
+const dateStr = iso(date);
 
 // 2-3 aulas por dia aleatoriamente
 const numAulas = Math.floor(Math.random() * 2) + 1;
@@ -1259,10 +1133,10 @@ id: `pg${pagId++}`,
 clienteId: '1',
 descricao: 'Pacote 4 aulas - Guarda e proteção',
 valor: 480.00,
-vencimento: new Date(today.getFullYear(), today.getMonth() - 1, 15).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth() - 1, 15)),
 status: 'pago',
 formaPagamento: 'pix',
-dataPagamento: new Date(today.getFullYear(), today.getMonth() - 1, 14).toISOString().split('T')[0],
+dataPagamento: iso(new Date(today.getFullYear(), today.getMonth() - 1, 14)),
 obs: ''
 });
 
@@ -1271,10 +1145,10 @@ id: `pg${pagId++}`,
 clienteId: '2',
 descricao: 'Aula avulsa - Luna',
 valor: 150.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), 5).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), 5)),
 status: 'pago',
 formaPagamento: 'dinheiro',
-dataPagamento: new Date(today.getFullYear(), today.getMonth(), 5).toISOString().split('T')[0],
+dataPagamento: iso(new Date(today.getFullYear(), today.getMonth(), 5)),
 obs: ''
 });
 
@@ -1283,10 +1157,10 @@ id: `pg${pagId++}`,
 clienteId: '3',
 descricao: 'Pacote 8 aulas - Correção comportamento',
 valor: 920.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), 10).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), 10)),
 status: 'pago',
 formaPagamento: 'pix',
-dataPagamento: new Date(today.getFullYear(), today.getMonth(), 9).toISOString().split('T')[0],
+dataPagamento: iso(new Date(today.getFullYear(), today.getMonth(), 9)),
 obs: 'Pagamento parcelado em 2x'
 });
 
@@ -1296,7 +1170,7 @@ id: `pg${pagId++}`,
 clienteId: '4',
 descricao: 'Pacote 4 aulas - Zeus',
 valor: 480.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7)),
 status: 'pendente',
 formaPagamento: '',
 dataPagamento: '',
@@ -1308,7 +1182,7 @@ id: `pg${pagId++}`,
 clienteId: '5',
 descricao: 'Pacote 4 aulas - Nina',
 valor: 480.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 10).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 10)),
 status: 'pendente',
 formaPagamento: '',
 dataPagamento: '',
@@ -1321,7 +1195,7 @@ id: `pg${pagId++}`,
 clienteId: '6',
 descricao: 'Aula avulsa - Pandora',
 valor: 150.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5)),
 status: 'atrasado',
 formaPagamento: '',
 dataPagamento: '',
@@ -1333,7 +1207,7 @@ id: `pg${pagId++}`,
 clienteId: '7',
 descricao: 'Pacote 4 aulas - Totó',
 valor: 480.00,
-vencimento: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3).toISOString().split('T')[0],
+vencimento: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3)),
 status: 'atrasado',
 formaPagamento: '',
 dataPagamento: '',
@@ -1343,571 +1217,575 @@ obs: 'Aguardando contato'
 return pagamentos;
 }
 
-// Inicialização
+// ---------- Utilidades ----------
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const AULA_BADGE = {agendada: 'badge-info', realizada: 'badge-success', cancelada: 'badge-danger', falta: 'badge-warning'};
+const AULA_LABEL = {agendada: 'Agendada', realizada: 'Realizada', cancelada: 'Cancelada', falta: 'Falta'};
+const PAG_BADGE = {pago: 'badge-success', pendente: 'badge-warning', atrasado: 'badge-danger'};
+const PAG_LABEL = {pago: 'Pago', pendente: 'Pendente', atrasado: 'Atrasado'};
+
+function esc(v) {
+return String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+function icon(name) { return `<svg class="i"><use href="#i-${name}"/></svg>`; }
+function parseISO(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function formatDate(dateStr) {
+if (!dateStr) return '';
+const [y, m, d] = dateStr.split('-');
+return `${d}/${m}/${y}`;
+}
+function formatDateLong(dateStr) {
+const d = parseISO(dateStr);
+return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`;
+}
+function relDay(dateStr) {
+const diff = Math.round((parseISO(dateStr) - parseISO(todayISO())) / 86400000);
+if (diff === 0) return 'Hoje';
+if (diff === 1) return 'Amanhã';
+if (diff === -1) return 'Ontem';
+return formatDateLong(dateStr).replace(/^./, c => c.toUpperCase());
+}
+function formatCurrency(value) {
+return new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(value || 0);
+}
+function formatCurrencyShort(value) {
+if (!value) return 'R$ 0';
+if (value >= 1000) return `R$ ${(value / 1000).toFixed(1).replace('.', ',')} mil`;
+return `R$ ${value.toFixed(0)}`;
+}
+function initials(nome) {
+const p = String(nome || '?').trim().split(/\s+/);
+return ((p[0]?.[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+}
+function waLink(tel) {
+const n = String(tel || '').replace(/\D/g, '');
+return n ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : '';
+}
+function findCliente(id) { return state.clientes.find(c => c.id === id); }
+function aulaNomes(aula) {
+const cliente = findCliente(aula.clienteId);
+const pet = cliente?.pets.find(p => p.id === aula.petId);
+return {cliente: cliente?.nome || 'Cliente removido', pet: pet?.nome || '—'};
+}
+let toastTimer;
+function toast(msg) {
+const el = document.getElementById('toast');
+el.querySelector('span').textContent = msg;
+el.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ---------- Inicialização ----------
 function init() {
 const stored = localStorage.getItem('colt-sistema');
 if (stored) {
-state = JSON.parse(stored);
-state.currentCalendarDate = new Date();
+try {
+const data = JSON.parse(stored);
+state.clientes = data.clientes || [];
+state.aulas = data.aulas || [];
+state.pagamentos = data.pagamentos || [];
+} catch (e) {
+loadSeedData();
+}
 } else {
 loadSeedData();
 }
+state.currentCalendarDate = new Date();
+state.selectedDate = todayISO();
+if (localStorage.getItem('colt-sidebar') === 'mini') document.body.classList.add('sb-collapsed');
+setupDialogs();
 render();
+const hash = location.hash.slice(1);
+if (document.getElementById(hash)?.classList.contains('page')) showPage(hash);
 }
 
 function loadSeedData() {
 SEED_DATA.aulas = generateSeedAulas();
 SEED_DATA.pagamentos = generateSeedPagamentos();
-state.clientes = SEED_DATA.clientes;
+state.clientes = JSON.parse(JSON.stringify(SEED_DATA.clientes));
 state.aulas = SEED_DATA.aulas;
 state.pagamentos = SEED_DATA.pagamentos;
 saveState();
 }
 
 function saveState() {
-const toSave = {
+localStorage.setItem('colt-sistema', JSON.stringify({
 clientes: state.clientes,
 aulas: state.aulas,
 pagamentos: state.pagamentos
-};
-localStorage.setItem('colt-sistema', JSON.stringify(toSave));
+}));
 }
 
 function render() {
 renderDashboard();
+renderSidebarNext();
 renderClientes();
 renderCalendar();
 renderAulasList();
 renderPagamentos();
+renderCounts();
 }
 
-// Navegação
+// ---------- Navegação ----------
+const PAGE_TITLES = {dashboard: 'Início', clientes: 'Clientes', agenda: 'Agenda', financeiro: 'Financeiro', config: 'Ajustes'};
 function showPage(pageId) {
-document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-document.getElementById(pageId).classList.add('active');
-document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
-
-if (pageId === 'agenda') {
-renderCalendar();
-renderAulasList();
-} else if (pageId === 'financeiro') {
-renderPagamentos();
+document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+document.querySelectorAll('[data-page]').forEach(b => {
+b.classList.toggle('active', b.dataset.page === pageId);
+if (b.dataset.page === pageId) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+});
+document.getElementById('topbar-title').textContent = PAGE_TITLES[pageId] || '';
+history.replaceState(null, '', '#' + pageId);
+window.scrollTo({top: 0});
 }
+
+function toggleSidebar() {
+const mini = document.body.classList.toggle('sb-collapsed');
+localStorage.setItem('colt-sidebar', mini ? 'mini' : 'full');
 }
 
 function showAgendaTab(tabId) {
-document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
-document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-event.target.classList.add('active');
-document.getElementById('tab-' + tabId).classList.add('active');
+document.querySelectorAll('#agenda .seg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+document.getElementById('tab-calendario').hidden = tabId !== 'calendario';
+document.getElementById('tab-lista').hidden = tabId !== 'lista';
 }
 
-// Dashboard
-function renderDashboard() {
-const hoje = new Date().toISOString().split('T')[0];
-const aulasHoje = state.aulas.filter(a => a.data === hoje && a.status === 'agendada');
-const proximasAulas = state.aulas
-.filter(a => a.data >= hoje && a.status === 'agendada')
-.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
-.slice(0, 5);
+function renderCounts() {
+const n = state.pagamentos.filter(p => p.status === 'atrasado').length;
+document.querySelectorAll('[data-count="atrasados"]').forEach(el => {
+el.textContent = n || '';
+el.title = n ? `${n} cobrança(s) em atraso` : '';
+});
+}
 
-// Stats
+// ---------- Dashboard ----------
+function aulaActions(id) {
+return `<div class="actions">
+<button class="icon-btn" onclick="editAula('${id}')" aria-label="Editar aula" title="Editar">${icon('edit')}</button>
+<button class="icon-btn danger" onclick="deleteAula('${id}')" aria-label="Excluir aula" title="Excluir">${icon('trash')}</button>
+</div>`;
+}
+
+function renderDashboard() {
+const hoje = todayISO();
+const now = new Date();
+const h = now.getHours();
+document.getElementById('greet').textContent = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+const aulasHoje = state.aulas.filter(a => a.data === hoje && a.status === 'agendada').sort((a, b) => a.hora.localeCompare(b.hora));
+document.getElementById('greet-sub').textContent =
+`${formatDateLong(hoje).replace(/^./, c => c.toUpperCase())} · ${aulasHoje.length ? aulasHoje.length + (aulasHoje.length > 1 ? ' aulas no dia' : ' aula no dia') : 'dia livre'}`;
+
 document.getElementById('stat-clientes').textContent = state.clientes.length;
-document.getElementById('stat-pets').textContent = state.clientes.reduce((sum, c) => sum + c.pets.length, 0);
+document.getElementById('stat-pets').textContent = state.clientes.reduce((s, c) => s + c.pets.length, 0);
 document.getElementById('stat-aulas-hoje').textContent = aulasHoje.length;
 
-// Aulas de hoje
-const aulasHojeEl = document.getElementById('dashboard-aulas-hoje');
-if (aulasHoje.length === 0) {
-aulasHojeEl.innerHTML = '<p style="color:var(--mut);padding:20px 0;text-align:center">Nenhuma aula agendada para hoje</p>';
-} else {
-aulasHojeEl.innerHTML = aulasHoje.map(aula => {
-const cliente = state.clientes.find(c => c.id === aula.clienteId);
-const pet = cliente?.pets.find(p => p.id === aula.petId);
-return `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-time">${aula.hora}</div>
-<div class="event-item-title">${cliente?.nome || 'N/A'} - ${pet?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${aula.tipo} · ${aula.local}</div>
+const hojeEl = document.getElementById('dashboard-aulas-hoje');
+hojeEl.innerHTML = aulasHoje.length === 0
+? `<div class="empty">Nenhuma aula agendada para hoje.<br><button class="btn btn-secondary btn-sm" onclick="openAulaModal(null, todayISO())">${icon('plus')}Agendar aula</button></div>`
+: `<div class="timeline">${aulasHoje.map(aula => {
+const n = aulaNomes(aula);
+return `<div class="tl-item">
+<div class="tl-time">${esc(aula.hora)}</div>
+<div class="tl-card">
+<div class="info">
+<div class="title" style="font-weight:600">${esc(n.pet)} <span class="muted" style="font-weight:400">com ${esc(n.cliente)}</span></div>
+<div class="sub muted" style="font-size:.84rem">${esc(aula.tipo || 'Aula')}${aula.local ? ' · ' + esc(aula.local) : ''} · ${esc(aula.duracao)} min</div>
 </div>
+${aulaActions(aula.id)}
 </div>
-`;
-}).join('');
+</div>`;
+}).join('')}</div>`;
+
+const proximas = state.aulas
+.filter(a => a.data > hoje && a.status === 'agendada')
+.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
+.slice(0, 5);
+const proxEl = document.getElementById('dashboard-proximas');
+proxEl.innerHTML = proximas.length === 0
+? '<div class="empty">Nenhuma aula nos próximos dias.</div>'
+: `<div class="row-list">${proximas.map(aula => {
+const n = aulaNomes(aula);
+const d = parseISO(aula.data);
+return `<div class="row">
+<div class="date-tile"><b>${d.getDate()}</b><small>${MESES_CURTOS[d.getMonth()]}</small></div>
+<div class="info"><div class="title">${esc(n.pet)} · ${esc(aula.hora)}</div><div class="sub">${esc(n.cliente)} · ${esc(aula.tipo || 'Aula')}</div></div>
+</div>`;
+}).join('')}</div>`;
+
+const pend = state.pagamentos
+.filter(p => p.status === 'pendente' || p.status === 'atrasado')
+.sort((a, b) => (a.status === 'atrasado' ? -1 : 1) - (b.status === 'atrasado' ? -1 : 1) || a.vencimento.localeCompare(b.vencimento));
+const finEl = document.getElementById('dashboard-financeiro');
+finEl.innerHTML = pend.length === 0
+? '<div class="empty">Nenhuma cobrança em aberto.</div>'
+: `<div class="row-list">${pend.slice(0, 4).map(pag => `
+<div class="row" style="cursor:pointer" onclick="editPagamento('${pag.id}')">
+<div class="info"><div class="title">${esc(findCliente(pag.clienteId)?.nome || 'Cliente removido')}</div><div class="sub">${esc(pag.descricao)} · vence ${formatDate(pag.vencimento)}</div></div>
+<div style="text-align:right;flex:none"><div style="font-weight:700">${formatCurrency(pag.valor)}</div><span class="badge ${PAG_BADGE[pag.status]}">${PAG_LABEL[pag.status]}</span></div>
+</div>`).join('')}</div>`;
 }
 
-// Próximas aulas
-const proximasEl = document.getElementById('dashboard-proximas');
-if (proximasAulas.length === 0) {
-proximasEl.innerHTML = '<p style="color:var(--mut);padding:20px 0;text-align:center">Nenhuma aula agendada</p>';
-} else {
-proximasEl.innerHTML = proximasAulas.map(aula => {
-const cliente = state.clientes.find(c => c.id === aula.clienteId);
-const pet = cliente?.pets.find(p => p.id === aula.petId);
-const dataFormatada = formatDate(aula.data);
-return `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-time">${dataFormatada} às ${aula.hora}</div>
-<div class="event-item-title">${cliente?.nome || 'N/A'} - ${pet?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${aula.tipo}</div>
-</div>
-</div>
-`;
-}).join('');
+function renderSidebarNext() {
+const hoje = todayISO();
+const agora = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+const next = state.aulas
+.filter(a => a.status === 'agendada' && (a.data > hoje || (a.data === hoje && a.hora >= agora)))
+.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))[0];
+const el = document.getElementById('sb-next');
+if (!next) {
+el.innerHTML = `<div class="t">${icon('clock')}Próxima aula</div><div class="empty" style="padding:0;text-align:left">Nada agendado.</div>`;
+return;
+}
+const n = aulaNomes(next);
+el.innerHTML = `
+<div class="t">${icon('clock')}Próxima aula · ${relDay(next.data).split(',')[0]}</div>
+<div class="when">${esc(next.hora)}</div>
+<div class="who">${esc(n.pet)} <span class="muted" style="font-weight:400">· ${esc(n.cliente.split(' ')[0])}</span></div>
+${next.local ? `<div class="where">${esc(next.local)}</div>` : ''}`;
+el.style.cursor = 'pointer';
+el.onclick = () => { state.selectedDate = next.data; state.currentCalendarDate = parseISO(next.data); renderCalendar(); showAgendaTab('calendario'); showPage('agenda'); };
 }
 
-// Pendências financeiras
-const financeiroEl = document.getElementById('dashboard-financeiro');
-const pendentes = state.pagamentos.filter(p => p.status === 'pendente' || p.status === 'atrasado');
-if (pendentes.length === 0) {
-financeiroEl.innerHTML = '<p style="color:var(--mut);padding:20px 0;text-align:center">Nenhuma pendência</p>';
-} else {
-financeiroEl.innerHTML = pendentes.slice(0, 5).map(pag => {
-const cliente = state.clientes.find(c => c.id === pag.clienteId);
-const badgeClass = pag.status === 'atrasado' ? 'badge-danger' : 'badge-warning';
-return `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-title">${cliente?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${pag.descricao} - ${formatCurrency(pag.valor)}</div>
-<div style="margin-top:4px"><span class="badge ${badgeClass}">${pag.status}</span></div>
-</div>
-</div>
-`;
-}).join('');
-}
-}
-
-// Clientes
+// ---------- Clientes ----------
 function renderClientes() {
 const listEl = document.getElementById('clientes-list');
-const clientes = state.clientes;
+const q = (document.getElementById('search-clientes').value || '').toLowerCase().trim();
+const total = state.clientes.length;
+const pets = state.clientes.reduce((s, c) => s + c.pets.length, 0);
+document.getElementById('clientes-sub').textContent = `${total} ${total === 1 ? 'tutor' : 'tutores'} e ${pets} ${pets === 1 ? 'pet' : 'pets'}`;
 
-if (clientes.length === 0) {
-listEl.innerHTML = `
-<div class="empty-state">
-<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-<p>Nenhum cliente cadastrado</p>
-<button class="btn" onclick="openClienteModal()">Cadastrar primeiro cliente</button>
-</div>
-`;
+if (total === 0) {
+listEl.innerHTML = `<div class="panel empty">Nenhum cliente cadastrado ainda.<br><button class="btn" onclick="openClienteModal()">${icon('plus')}Cadastrar primeiro cliente</button></div>`;
 return;
 }
 
-listEl.innerHTML = clientes.map(cliente => `
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
-<div>
-<h3>${cliente.nome}</h3>
-${cliente.whatsapp ? `<p style="color:var(--mut);font-size:.9rem;margin-bottom:4px">📱 ${cliente.whatsapp}</p>` : ''}
-${cliente.email ? `<p style="color:var(--mut);font-size:.9rem;margin-bottom:4px">✉️ ${cliente.email}</p>` : ''}
-${cliente.bairro ? `<p style="color:var(--mut);font-size:.9rem">📍 ${cliente.bairro}</p>` : ''}
-</div>
-<div class="table-actions">
-<button onclick="editCliente('${cliente.id}')">✏️ Editar</button>
-<button onclick="deleteCliente('${cliente.id}')" style="color:#f87171">🗑️ Excluir</button>
-</div>
-</div>
-${cliente.obs ? `<p style="color:var(--mut);font-size:.9rem;margin-bottom:12px">${cliente.obs}</p>` : ''}
-<div>
-<strong style="font-size:.85rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Pets:</strong>
-<div class="pet-list">
-${cliente.pets.map(pet => `
-<div class="pet-item">
-<strong>${pet.nome}</strong>
-<span style="color:var(--mut)">·</span>
-<span>${pet.raca}</span>
-</div>
-`).join('')}
-</div>
-</div>
-</div>
-`).join('');
-}
+const clientes = [...state.clientes]
+.filter(c => !q ||
+c.nome.toLowerCase().includes(q) ||
+(c.email || '').toLowerCase().includes(q) ||
+(c.whatsapp || '').includes(q) ||
+(c.bairro || '').toLowerCase().includes(q) ||
+c.pets.some(p => (p.nome + ' ' + (p.raca || '')).toLowerCase().includes(q)))
+.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
-function filterClientes() {
-const search = document.getElementById('search-clientes').value.toLowerCase();
-const clientes = state.clientes.filter(c =>
-c.nome.toLowerCase().includes(search) ||
-c.email?.toLowerCase().includes(search) ||
-c.whatsapp?.includes(search) ||
-c.pets.some(p => p.nome.toLowerCase().includes(search))
-);
-
-const listEl = document.getElementById('clientes-list');
 if (clientes.length === 0) {
-listEl.innerHTML = '<div class="empty-state"><p>Nenhum resultado encontrado</p></div>';
-} else {
-// Render filtered (simplificado)
-listEl.innerHTML = clientes.map(cliente => `
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
-<div>
-<h3>${cliente.nome}</h3>
-${cliente.whatsapp ? `<p style="color:var(--mut);font-size:.9rem">📱 ${cliente.whatsapp}</p>` : ''}
-</div>
-<div class="table-actions">
-<button onclick="editCliente('${cliente.id}')">✏️ Editar</button>
-<button onclick="deleteCliente('${cliente.id}')" style="color:#f87171">🗑️ Excluir</button>
-</div>
-</div>
-<div class="pet-list">
-${cliente.pets.map(pet => `<div class="pet-item"><strong>${pet.nome}</strong></div>`).join('')}
-</div>
-</div>
-`).join('');
-}
+listEl.innerHTML = `<div class="panel empty">Nenhum cliente encontrado para “${esc(q)}”.</div>`;
+return;
 }
 
-// Modal Cliente
+listEl.innerHTML = `<div class="client-grid">${clientes.map(c => {
+const wa = waLink(c.whatsapp);
+return `<article class="client">
+<div class="client-top">
+<div class="avatar">${esc(initials(c.nome))}</div>
+<div class="info">
+<h3>${esc(c.nome)}</h3>
+${c.bairro ? `<div class="meta">${icon('pin')}${esc(c.bairro)}</div>` : ''}
+</div>
+<button class="icon-btn" onclick="editCliente('${c.id}')" aria-label="Editar ${esc(c.nome)}" title="Editar">${icon('edit')}</button>
+<button class="icon-btn danger" onclick="deleteCliente('${c.id}')" aria-label="Excluir ${esc(c.nome)}" title="Excluir">${icon('trash')}</button>
+</div>
+<div class="pets">${c.pets.map(p => `<span class="pet" title="${esc([p.idade, p.tamanho, p.objetivo].filter(Boolean).join(' · '))}"><span class="dot">${icon('paw')}</span><b>${esc(p.nome)}</b>${p.raca ? `<span>${esc(p.raca)}</span>` : ''}</span>`).join('')}</div>
+${c.obs ? `<div class="obs">${esc(c.obs)}</div>` : ''}
+${(wa || c.email) ? `<div class="client-links">
+${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">${icon('phone')}${esc(c.whatsapp)}</a>` : ''}
+${c.email ? `<a href="mailto:${esc(c.email)}">${icon('mail')}E-mail</a>` : ''}
+</div>` : ''}
+</article>`;
+}).join('')}</div>`;
+}
+
+// ---------- Diálogos ----------
+let lastFocus = null;
+function setupDialogs() {
+document.querySelectorAll('.modal').forEach(modal => {
+modal.addEventListener('mousedown', e => { if (e.target === modal) closeModal(modal.id); });
+modal.querySelectorAll('.dlg-steps button').forEach(b => b.addEventListener('click', () => setStep(modal, b.dataset.step)));
+});
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+const open = document.querySelector('.modal.active');
+if (open) closeModal(open.id);
+});
+}
+function setStep(modal, idx) {
+idx = String(idx);
+modal.querySelectorAll('.dlg-steps button').forEach(b => b.classList.toggle('active', b.dataset.step === idx));
+modal.querySelectorAll('.dlg-section').forEach(s => s.classList.toggle('on', s.dataset.section === idx));
+}
+function openModal(id) {
+const modal = document.getElementById(id);
+lastFocus = document.activeElement;
+setStep(modal, 0);
+modal.classList.add('active');
+document.body.style.overflow = 'hidden';
+if (window.matchMedia('(min-width: 761px)').matches) {
+setTimeout(() => modal.querySelector('.dlg-section input:not([type=hidden]), .dlg-section select')?.focus(), 30);
+}
+}
+function closeModal(id) {
+document.getElementById(id).classList.remove('active');
+document.body.style.overflow = '';
+lastFocus?.focus?.();
+}
+// Valida o formulário, revelando a etapa (ou pet) onde está o primeiro erro
+function validateDialog(form) {
+const bad = [...form.querySelectorAll('input,select,textarea')].find(el => !el.checkValidity());
+if (!bad) return true;
+const sec = bad.closest('.dlg-section');
+if (sec) setStep(form.closest('.modal'), sec.dataset.section);
+const pp = bad.closest('.pet-panel');
+if (pp) selectPetPanel(pp.id);
+requestAnimationFrame(() => { bad.focus(); bad.reportValidity(); });
+return false;
+}
+
+// ---------- Modal Cliente ----------
 let petFieldCounter = 0;
 
 function openClienteModal(id = null) {
-const modal = document.getElementById('modal-cliente');
-state.editingCliente = id;
 petFieldCounter = 0;
-
-if (id) {
-const cliente = state.clientes.find(c => c.id === id);
-document.getElementById('modal-cliente-title').textContent = 'Editar Cliente';
-document.getElementById('cliente-id').value = cliente.id;
-document.getElementById('cliente-nome').value = cliente.nome;
-document.getElementById('cliente-whatsapp').value = cliente.whatsapp || '';
-document.getElementById('cliente-email').value = cliente.email || '';
-document.getElementById('cliente-bairro').value = cliente.bairro || '';
-document.getElementById('cliente-endereco').value = cliente.endereco || '';
-document.getElementById('cliente-obs').value = cliente.obs || '';
-
-const container = document.getElementById('pets-container');
-container.innerHTML = '';
-cliente.pets.forEach(pet => {
-addPetField(pet);
-});
-} else {
-document.getElementById('modal-cliente-title').textContent = 'Novo Cliente';
-document.getElementById('form-cliente').reset();
-document.getElementById('cliente-id').value = '';
+const form = document.getElementById('form-cliente');
+form.reset();
 document.getElementById('pets-container').innerHTML = '';
-addPetField();
+if (id) {
+const c = findCliente(id);
+document.getElementById('modal-cliente-title').textContent = 'Editar cliente';
+document.getElementById('cliente-id').value = c.id;
+document.getElementById('cliente-nome').value = c.nome;
+document.getElementById('cliente-whatsapp').value = c.whatsapp || '';
+document.getElementById('cliente-email').value = c.email || '';
+document.getElementById('cliente-bairro').value = c.bairro || '';
+document.getElementById('cliente-endereco').value = c.endereco || '';
+document.getElementById('cliente-obs').value = c.obs || '';
+c.pets.forEach(p => addPetField(p, false));
+} else {
+document.getElementById('modal-cliente-title').textContent = 'Novo cliente';
+document.getElementById('cliente-id').value = '';
+addPetField(null, false);
+}
+const first = document.querySelector('#pets-container .pet-panel');
+if (first) selectPetPanel(first.id);
+openModal('modal-cliente');
 }
 
-modal.classList.add('active');
-}
+function closeClienteModal() { closeModal('modal-cliente'); }
 
-function closeClienteModal() {
-document.getElementById('modal-cliente').classList.remove('active');
-state.editingCliente = null;
-}
-
-function addPetField(pet = null) {
+function addPetField(pet = null, select = true) {
 const container = document.getElementById('pets-container');
 const id = `pet-${petFieldCounter++}`;
 const div = document.createElement('div');
-div.className = 'card';
-div.style.marginBottom = '12px';
-div.innerHTML = `
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-<strong style="font-size:.9rem">Pet ${container.children.length + 1}</strong>
-${container.children.length > 0 ? `<button type="button" onclick="removePetField('${id}')" class="btn-danger btn-sm">Remover</button>` : ''}
-</div>
-<input type="hidden" class="pet-id" value="${pet?.id || ''}">
-<div class="form-row">
-<div class="form-group">
-<label>Nome *</label>
-<input type="text" class="form-control pet-nome" required value="${pet?.nome || ''}">
-</div>
-<div class="form-group">
-<label>Raça</label>
-<input type="text" class="form-control pet-raca" value="${pet?.raca || ''}">
-</div>
-</div>
-<div class="form-row triple">
-<div class="form-group">
-<label>Idade</label>
-<input type="text" class="form-control pet-idade" placeholder="Ex: 2 anos" value="${pet?.idade || ''}">
-</div>
-<div class="form-group">
-<label>Tamanho</label>
-<select class="form-control pet-tamanho">
-<option value="">-</option>
-<option value="Pequeno" ${pet?.tamanho === 'Pequeno' ? 'selected' : ''}>Pequeno</option>
-<option value="Médio" ${pet?.tamanho === 'Médio' ? 'selected' : ''}>Médio</option>
-<option value="Grande" ${pet?.tamanho === 'Grande' ? 'selected' : ''}>Grande</option>
-</select>
-</div>
-</div>
-<div class="form-group">
-<label>Temperamento / Comportamento</label>
-<input type="text" class="form-control pet-temperamento" placeholder="Ex: Ansioso, late muito" value="${pet?.temperamento || ''}">
-</div>
-<div class="form-group">
-<label>Objetivo do adestramento</label>
-<input type="text" class="form-control pet-objetivo" placeholder="Ex: Obediência básica" value="${pet?.objetivo || ''}">
-</div>
-`;
+div.className = 'pet-panel';
 div.id = id;
+const tam = pet?.tamanho || '';
+div.innerHTML = `
+<div class="pet-panel-head">
+<b>Dados do pet</b>
+<button type="button" class="btn btn-ghost btn-sm" onclick="removePetField('${id}')">${icon('trash')}Remover pet</button>
+</div>
+<input type="hidden" class="pet-id" value="${esc(pet?.id || '')}">
+<div class="grid g2">
+<div class="field"><label>Nome <span class="req">*</span></label><input type="text" class="form-control pet-nome" required value="${esc(pet?.nome || '')}" oninput="renderPetTabs()"></div>
+<div class="field"><label>Raça</label><input type="text" class="form-control pet-raca" value="${esc(pet?.raca || '')}"></div>
+</div>
+<div class="grid g2">
+<div class="field"><label>Idade</label><input type="text" class="form-control pet-idade" placeholder="2 anos" value="${esc(pet?.idade || '')}"></div>
+<div class="field"><label>Porte</label>
+<select class="form-control pet-tamanho">
+<option value="">—</option>
+${['Pequeno', 'Médio', 'Grande'].map(t => `<option value="${t}" ${tam === t ? 'selected' : ''}>${t}</option>`).join('')}
+</select></div>
+</div>
+<div class="field"><label>Temperamento</label><input type="text" class="form-control pet-temperamento" placeholder="Ansioso, late muito" value="${esc(pet?.temperamento || '')}"></div>
+<div class="field"><label>Objetivo do adestramento</label><input type="text" class="form-control pet-objetivo" placeholder="Obediência básica" value="${esc(pet?.objetivo || '')}"></div>`;
 container.appendChild(div);
+if (select) {
+selectPetPanel(id);
+setTimeout(() => div.querySelector('.pet-nome').focus(), 30);
+} else {
+renderPetTabs();
+}
+}
+
+function selectPetPanel(id) {
+document.querySelectorAll('#pets-container .pet-panel').forEach(p => p.classList.toggle('active', p.id === id));
+renderPetTabs();
+}
+
+function renderPetTabs() {
+const panels = [...document.querySelectorAll('#pets-container .pet-panel')];
+document.getElementById('pet-tabs').innerHTML = panels.map((p, i) => {
+const nome = p.querySelector('.pet-nome').value.trim() || `Pet ${i + 1}`;
+return `<button type="button" class="pet-tab ${p.classList.contains('active') ? 'active' : ''}" onclick="selectPetPanel('${p.id}')">${icon('paw')}<span>${esc(nome)}</span></button>`;
+}).join('') + `<button type="button" class="pet-tab add" onclick="addPetField()">${icon('plus')}Adicionar pet</button>`;
+panels.forEach(p => { p.querySelector('.pet-panel-head .btn').style.visibility = panels.length > 1 ? 'visible' : 'hidden'; });
 }
 
 function removePetField(id) {
-document.getElementById(id).remove();
+const el = document.getElementById(id);
+const wasActive = el.classList.contains('active');
+el.remove();
+const first = document.querySelector('#pets-container .pet-panel');
+if (wasActive && first) selectPetPanel(first.id); else renderPetTabs();
 }
 
 function saveCliente(e) {
 e.preventDefault();
+const form = e.target;
+if (!validateDialog(form)) return;
 
 const id = document.getElementById('cliente-id').value;
-const nome = document.getElementById('cliente-nome').value;
-const whatsapp = document.getElementById('cliente-whatsapp').value;
-const email = document.getElementById('cliente-email').value;
-const bairro = document.getElementById('cliente-bairro').value;
-const endereco = document.getElementById('cliente-endereco').value;
-const obs = document.getElementById('cliente-obs').value;
-
-const pets = Array.from(document.querySelectorAll('#pets-container > div')).map(div => ({
-id: div.querySelector('.pet-id').value || `p${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-nome: div.querySelector('.pet-nome').value,
-raca: div.querySelector('.pet-raca').value,
-idade: div.querySelector('.pet-idade').value,
+const pets = [...document.querySelectorAll('#pets-container .pet-panel')].map(div => ({
+id: div.querySelector('.pet-id').value || `p${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
+nome: div.querySelector('.pet-nome').value.trim(),
+raca: div.querySelector('.pet-raca').value.trim(),
+idade: div.querySelector('.pet-idade').value.trim(),
 tamanho: div.querySelector('.pet-tamanho').value,
-temperamento: div.querySelector('.pet-temperamento').value,
-objetivo: div.querySelector('.pet-objetivo').value
+temperamento: div.querySelector('.pet-temperamento').value.trim(),
+objetivo: div.querySelector('.pet-objetivo').value.trim()
 }));
-
 if (pets.length === 0) {
-alert('Adicione pelo menos um pet');
+setStep(form.closest('.modal'), 1);
+addPetField();
 return;
 }
 
-const cliente = {id: id || `c${Date.now()}`, nome, whatsapp, email, bairro, endereco, obs, pets};
-
-if (id) {
-const index = state.clientes.findIndex(c => c.id === id);
-state.clientes[index] = cliente;
-} else {
-state.clientes.push(cliente);
-}
+const cliente = {
+id: id || `c${Date.now()}`,
+nome: document.getElementById('cliente-nome').value.trim(),
+whatsapp: document.getElementById('cliente-whatsapp').value.trim(),
+email: document.getElementById('cliente-email').value.trim(),
+bairro: document.getElementById('cliente-bairro').value.trim(),
+endereco: document.getElementById('cliente-endereco').value.trim(),
+obs: document.getElementById('cliente-obs').value.trim(),
+pets
+};
+if (id) state.clientes[state.clientes.findIndex(c => c.id === id)] = cliente;
+else state.clientes.push(cliente);
 
 saveState();
-renderClientes();
-renderDashboard();
-closeClienteModal();
+render();
+closeModal('modal-cliente');
+toast(id ? 'Cliente atualizado' : 'Cliente cadastrado');
 }
 
-function editCliente(id) {
-openClienteModal(id);
-}
+function editCliente(id) { openClienteModal(id); }
 
 function deleteCliente(id) {
-if (!confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) return;
-
-// Verificar se há aulas ou pagamentos vinculados
 const temAulas = state.aulas.some(a => a.clienteId === id);
 const temPagamentos = state.pagamentos.some(p => p.clienteId === id);
-
 if (temAulas || temPagamentos) {
-alert('Este cliente possui aulas ou pagamentos cadastrados. Exclua-os primeiro.');
+alert('Este cliente tem aulas ou cobranças cadastradas. Exclua-as antes de remover o cliente.');
 return;
 }
-
+if (!confirm('Excluir este cliente? Esta ação não pode ser desfeita.')) return;
 state.clientes = state.clientes.filter(c => c.id !== id);
 saveState();
-renderClientes();
-renderDashboard();
+render();
+toast('Cliente excluído');
 }
 
-// Calendar
+// ---------- Agenda ----------
 function renderCalendar() {
 const cal = document.getElementById('calendar');
 const date = state.currentCalendarDate;
 const year = date.getFullYear();
 const month = date.getMonth();
-
-const firstDay = new Date(year, month, 1);
-const lastDay = new Date(year, month + 1, 0);
-const startDay = firstDay.getDay();
-const daysInMonth = lastDay.getDate();
-
-const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const startDay = new Date(year, month, 1).getDay();
+const daysInMonth = new Date(year, month + 1, 0).getDate();
+const prevMonthDays = new Date(year, month, 0).getDate();
+const todayStr = todayISO();
 
 let html = `
-<div class="calendar-header">
-<h3>${monthNames[month]} ${year}</h3>
-<div class="calendar-nav">
-<button onclick="prevMonth()">‹</button>
-<button onclick="nextMonth()">›</button>
-<button onclick="todayMonth()">Hoje</button>
+<div class="cal-head">
+<h2>${MESES[month]} ${year}</h2>
+<div class="cal-nav">
+<button class="btn btn-ghost btn-sm" onclick="todayMonth()">Hoje</button>
+<button class="icon-btn" onclick="prevMonth()" aria-label="Mês anterior">${icon('left')}</button>
+<button class="icon-btn" onclick="nextMonth()" aria-label="Próximo mês">${icon('right')}</button>
 </div>
 </div>
-<div class="calendar-grid">
-${dayNames.map(d => `<div class="calendar-day-header">${d}</div>`).join('')}
-`;
+<div class="cal-grid">
+${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => `<div class="cal-dow">${d}</div>`).join('')}`;
 
-// Previous month days
-const prevMonthDays = new Date(year, month, 0).getDate();
-for (let i = startDay - 1; i >= 0; i--) {
-html += `<div class="calendar-day other-month">${prevMonthDays - i}</div>`;
-}
-
-// Current month days
-const today = new Date();
-const todayStr = today.toISOString().split('T')[0];
+for (let i = startDay - 1; i >= 0; i--) html += `<div class="cal-day other">${prevMonthDays - i}</div>`;
 
 for (let day = 1; day <= daysInMonth; day++) {
 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-const hasEvents = state.aulas.some(a => a.data === dateStr);
-const isToday = dateStr === todayStr;
-html += `<div class="calendar-day ${isToday ? 'today' : ''} ${hasEvents ? 'has-events' : ''}" onclick="selectCalendarDay('${dateStr}')">${day}</div>`;
+const evs = state.aulas.filter(a => a.data === dateStr);
+const cls = ['cal-day', dateStr === todayStr && 'today', dateStr === state.selectedDate && 'selected'].filter(Boolean).join(' ');
+const dots = evs.slice(0, 4).map(a => `<i class="${a.status === 'realizada' ? 'done' : (a.status === 'cancelada' || a.status === 'falta') ? 'off' : ''}"></i>`).join('');
+html += `<button class="${cls}" onclick="selectCalendarDay('${dateStr}')" aria-label="${day} de ${MESES[month]}${evs.length ? ', ' + evs.length + ' aula(s)' : ''}"><span>${day}</span><span class="cal-dots">${dots}</span></button>`;
 }
-
-// Next month days
-const remaining = 42 - (startDay + daysInMonth);
-for (let i = 1; i <= remaining; i++) {
-html += `<div class="calendar-day other-month">${i}</div>`;
-}
-
+const remaining = (7 - ((startDay + daysInMonth) % 7)) % 7;
+for (let i = 1; i <= remaining; i++) html += `<div class="cal-day other">${i}</div>`;
 html += '</div>';
-
-// Events for today or selected
-const selectedDate = todayStr;
-const events = state.aulas
-.filter(a => a.data === selectedDate)
-.sort((a, b) => a.hora.localeCompare(b.hora));
-
-if (events.length > 0) {
-html += '<div class="event-list">';
-html += `<h4 style="margin-bottom:12px">Aulas de ${formatDate(selectedDate)}</h4>`;
-events.forEach(aula => {
-const cliente = state.clientes.find(c => c.id === aula.clienteId);
-const pet = cliente?.pets.find(p => p.id === aula.petId);
-const badgeClass = {agendada: 'badge-info', realizada: 'badge-success', cancelada: 'badge-danger', falta: 'badge-warning'}[aula.status];
-html += `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-time">${aula.hora} · ${aula.duracao}min</div>
-<div class="event-item-title">${cliente?.nome || 'N/A'} - ${pet?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${aula.tipo} · ${aula.local}</div>
-<div style="margin-top:6px"><span class="badge ${badgeClass}">${aula.status}</span></div>
-</div>
-<div class="table-actions">
-<button onclick="editAula('${aula.id}')">✏️</button>
-<button onclick="deleteAula('${aula.id}')" style="color:#f87171">🗑️</button>
-</div>
-</div>
-`;
-});
-html += '</div>';
-}
-
 cal.innerHTML = html;
+renderDayPanel();
 }
 
-function prevMonth() {
-state.currentCalendarDate.setMonth(state.currentCalendarDate.getMonth() - 1);
-renderCalendar();
+function renderDayPanel() {
+const el = document.getElementById('day-panel');
+const d = state.selectedDate || todayISO();
+const evs = state.aulas.filter(a => a.data === d).sort((a, b) => a.hora.localeCompare(b.hora));
+el.innerHTML = `
+<div class="day-title">${relDay(d).split(',')[0]}</div>
+<div class="day-sub">${formatDateLong(d)} · ${evs.length ? evs.length + (evs.length > 1 ? ' aulas' : ' aula') : 'nenhuma aula'}</div>
+${evs.length ? `<div class="row-list">${evs.map(aulaRow).join('')}</div>` : ''}
+<button class="btn btn-secondary" style="width:100%;margin-top:${evs.length ? 14 : 0}px" onclick="openAulaModal(null, '${d}')">${icon('plus')}Agendar neste dia</button>`;
 }
 
-function nextMonth() {
-state.currentCalendarDate.setMonth(state.currentCalendarDate.getMonth() + 1);
-renderCalendar();
+function aulaRow(aula, showDate = false) {
+const n = aulaNomes(aula);
+return `<div class="row aula-row">
+<div class="time-tile">${showDate ? `<div style="font-size:.72rem;color:var(--mut);font-weight:600;margin-bottom:4px">${formatDate(aula.data).slice(0, 5)}</div>` : ''}${esc(aula.hora)}</div>
+<div class="info">
+<div class="title">${esc(n.pet)} <span class="muted" style="font-weight:400">· ${esc(n.cliente)}</span></div>
+<div class="sub">${esc(aula.tipo || 'Aula')}${aula.local ? ' · ' + esc(aula.local) : ''}</div>
+<div style="margin-top:6px"><span class="badge ${AULA_BADGE[aula.status]}">${AULA_LABEL[aula.status] || esc(aula.status)}</span></div>
+${aula.notas ? `<div class="notes">${esc(aula.notas)}</div>` : ''}
+</div>
+${aulaActions(aula.id)}
+</div>`;
 }
 
-function todayMonth() {
-state.currentCalendarDate = new Date();
-renderCalendar();
-}
-
+function prevMonth() { state.currentCalendarDate = new Date(state.currentCalendarDate.getFullYear(), state.currentCalendarDate.getMonth() - 1, 1); renderCalendar(); }
+function nextMonth() { state.currentCalendarDate = new Date(state.currentCalendarDate.getFullYear(), state.currentCalendarDate.getMonth() + 1, 1); renderCalendar(); }
+function todayMonth() { state.currentCalendarDate = new Date(); state.selectedDate = todayISO(); renderCalendar(); }
 function selectCalendarDay(dateStr) {
-openAulaModal(null, dateStr);
+state.selectedDate = dateStr;
+renderCalendar();
+if (window.matchMedia('(max-width: 1180px)').matches) {
+document.getElementById('day-panel').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
 }
 
-// Aulas
 function renderAulasList() {
 const listEl = document.getElementById('aulas-list');
-const aulas = state.aulas
-.sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora))
-.slice(0, 50);
-
-if (aulas.length === 0) {
-listEl.innerHTML = '<div class="empty-state"><p>Nenhuma aula cadastrada</p></div>';
-return;
-}
-
-listEl.innerHTML = aulas.map(aula => {
-const cliente = state.clientes.find(c => c.id === aula.clienteId);
-const pet = cliente?.pets.find(p => p.id === aula.petId);
-const badgeClass = {agendada: 'badge-info', realizada: 'badge-success', cancelada: 'badge-danger', falta: 'badge-warning'}[aula.status];
-return `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-time">${formatDate(aula.data)} às ${aula.hora}</div>
-<div class="event-item-title">${cliente?.nome || 'N/A'} - ${pet?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${aula.tipo} · ${aula.local}</div>
-<div style="margin-top:6px"><span class="badge ${badgeClass}">${aula.status}</span></div>
-${aula.notas ? `<p style="margin-top:8px;font-size:.85rem;color:var(--mut)">${aula.notas}</p>` : ''}
-</div>
-<div class="table-actions">
-<button onclick="editAula('${aula.id}')">✏️ Editar</button>
-<button onclick="deleteAula('${aula.id}')" style="color:#f87171">🗑️ Excluir</button>
-</div>
-</div>
-`;
-}).join('');
-}
-
-function filterAulas() {
 const date = document.getElementById('filter-date').value;
-if (!date) {
-renderAulasList();
-return;
+const aulas = (date ? state.aulas.filter(a => a.data === date) : [...state.aulas])
+.sort((a, b) => date ? a.hora.localeCompare(b.hora) : (b.data + b.hora).localeCompare(a.data + a.hora))
+.slice(0, 60);
+listEl.innerHTML = aulas.length === 0
+? `<div class="panel empty">${date ? 'Nenhuma aula nesta data.' : 'Nenhuma aula cadastrada.'}</div>`
+: aulas.map(a => aulaRow(a, !date)).join('');
 }
-
-const listEl = document.getElementById('aulas-list');
-const aulas = state.aulas.filter(a => a.data === date);
-
-if (aulas.length === 0) {
-listEl.innerHTML = '<div class="empty-state"><p>Nenhuma aula nesta data</p></div>';
-return;
-}
-
-listEl.innerHTML = aulas.map(aula => {
-const cliente = state.clientes.find(c => c.id === aula.clienteId);
-const pet = cliente?.pets.find(p => p.id === aula.petId);
-const badgeClass = {agendada: 'badge-info', realizada: 'badge-success', cancelada: 'badge-danger', falta: 'badge-warning'}[aula.status];
-return `
-<div class="event-item">
-<div class="event-item-info">
-<div class="event-item-time">${aula.hora}</div>
-<div class="event-item-title">${cliente?.nome || 'N/A'} - ${pet?.nome || 'N/A'}</div>
-<div class="event-item-subtitle">${aula.tipo} · ${aula.local}</div>
-<div style="margin-top:6px"><span class="badge ${badgeClass}">${aula.status}</span></div>
-</div>
-<div class="table-actions">
-<button onclick="editAula('${aula.id}')">✏️ Editar</button>
-<button onclick="deleteAula('${aula.id}')" style="color:#f87171">🗑️ Excluir</button>
-</div>
-</div>
-`;
-}).join('');
-}
+function filterAulas() { renderAulasList(); }
 
 function openAulaModal(id = null, presetDate = null) {
-const modal = document.getElementById('modal-aula');
-state.editingAula = id;
-
-// Populate cliente select
 const clienteSelect = document.getElementById('aula-cliente');
-clienteSelect.innerHTML = '<option value="">Selecione...</option>' +
-state.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-
+clienteSelect.innerHTML = '<option value="">Selecione…</option>' +
+[...state.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+const form = document.getElementById('form-aula');
+form.reset();
 if (id) {
 const aula = state.aulas.find(a => a.id === id);
-document.getElementById('modal-aula-title').textContent = 'Editar Aula';
+document.getElementById('modal-aula-title').textContent = 'Editar aula';
 document.getElementById('aula-id').value = aula.id;
-document.getElementById('aula-cliente').value = aula.clienteId;
+clienteSelect.value = aula.clienteId;
 updatePetSelect();
 document.getElementById('aula-pet').value = aula.petId;
 document.getElementById('aula-data').value = aula.data;
@@ -1918,45 +1796,29 @@ document.getElementById('aula-tipo').value = aula.tipo || '';
 document.getElementById('aula-status').value = aula.status;
 document.getElementById('aula-notas').value = aula.notas || '';
 } else {
-document.getElementById('modal-aula-title').textContent = 'Nova Aula';
-document.getElementById('form-aula').reset();
+document.getElementById('modal-aula-title').textContent = 'Nova aula';
 document.getElementById('aula-id').value = '';
-if (presetDate) {
-document.getElementById('aula-data').value = presetDate;
+document.getElementById('aula-data').value = presetDate || todayISO();
+updatePetSelect();
 }
-document.getElementById('aula-pet').innerHTML = '<option value="">Selecione o cliente primeiro</option>';
-}
-
-modal.classList.add('active');
+openModal('modal-aula');
 }
 
-function closeAulaModal() {
-document.getElementById('modal-aula').classList.remove('active');
-state.editingAula = null;
-}
+function closeAulaModal() { closeModal('modal-aula'); }
 
 function updatePetSelect() {
 const clienteId = document.getElementById('aula-cliente').value;
 const petSelect = document.getElementById('aula-pet');
-
-if (!clienteId) {
-petSelect.innerHTML = '<option value="">Selecione o cliente primeiro</option>';
-return;
-}
-
-const cliente = state.clientes.find(c => c.id === clienteId);
-if (!cliente || cliente.pets.length === 0) {
-petSelect.innerHTML = '<option value="">Este cliente não tem pets cadastrados</option>';
-return;
-}
-
-petSelect.innerHTML = '<option value="">Selecione...</option>' +
-cliente.pets.map(p => `<option value="${p.id}">${p.nome} (${p.raca})</option>`).join('');
+if (!clienteId) { petSelect.innerHTML = '<option value="">Escolha o cliente primeiro</option>'; return; }
+const cliente = findCliente(clienteId);
+if (!cliente || cliente.pets.length === 0) { petSelect.innerHTML = '<option value="">Este cliente não tem pets</option>'; return; }
+petSelect.innerHTML = (cliente.pets.length > 1 ? '<option value="">Selecione…</option>' : '') +
+cliente.pets.map(p => `<option value="${p.id}">${esc(p.nome)}${p.raca ? ' (' + esc(p.raca) + ')' : ''}</option>`).join('');
 }
 
 function saveAula(e) {
 e.preventDefault();
-
+if (!validateDialog(e.target)) return;
 const id = document.getElementById('aula-id').value;
 const aula = {
 id: id || `a${Date.now()}`,
@@ -1964,41 +1826,33 @@ clienteId: document.getElementById('aula-cliente').value,
 petId: document.getElementById('aula-pet').value,
 data: document.getElementById('aula-data').value,
 hora: document.getElementById('aula-hora').value,
-duracao: parseInt(document.getElementById('aula-duracao').value),
-local: document.getElementById('aula-local').value,
-tipo: document.getElementById('aula-tipo').value,
+duracao: parseInt(document.getElementById('aula-duracao').value) || 60,
+local: document.getElementById('aula-local').value.trim(),
+tipo: document.getElementById('aula-tipo').value.trim(),
 status: document.getElementById('aula-status').value,
-notas: document.getElementById('aula-notas').value
+notas: document.getElementById('aula-notas').value.trim()
 };
-
-if (id) {
-const index = state.aulas.findIndex(a => a.id === id);
-state.aulas[index] = aula;
-} else {
-state.aulas.push(aula);
-}
-
+if (id) state.aulas[state.aulas.findIndex(a => a.id === id)] = aula;
+else state.aulas.push(aula);
+state.selectedDate = aula.data;
+state.currentCalendarDate = parseISO(aula.data);
 saveState();
-renderCalendar();
-renderAulasList();
-renderDashboard();
-closeAulaModal();
+render();
+closeModal('modal-aula');
+toast(id ? 'Aula atualizada' : 'Aula agendada');
 }
 
-function editAula(id) {
-openAulaModal(id);
-}
+function editAula(id) { openAulaModal(id); }
 
 function deleteAula(id) {
 if (!confirm('Excluir esta aula?')) return;
 state.aulas = state.aulas.filter(a => a.id !== id);
 saveState();
-renderCalendar();
-renderAulasList();
-renderDashboard();
+render();
+toast('Aula excluída');
 }
 
-// Financeiro
+// ---------- Financeiro ----------
 function renderPagamentos() {
 updateFinanceiroStats();
 renderPagamentosList();
@@ -2006,119 +1860,77 @@ renderMensalChart();
 }
 
 function updateFinanceiroStats() {
-const hoje = new Date();
-const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+const mesAtual = todayISO().slice(0, 7);
+const soma = f => state.pagamentos.filter(f).reduce((s, p) => s + (Number(p.valor) || 0), 0);
+document.getElementById('stat-recebido').textContent = formatCurrency(soma(p => p.status === 'pago' && (p.dataPagamento || '').startsWith(mesAtual)));
+document.getElementById('stat-a-receber').textContent = formatCurrency(soma(p => p.status === 'pendente'));
+document.getElementById('stat-atrasado').textContent = formatCurrency(soma(p => p.status === 'atrasado'));
+}
 
-const recebido = state.pagamentos
-.filter(p => p.status === 'pago' && p.dataPagamento && p.dataPagamento.startsWith(mesAtual))
-.reduce((sum, p) => sum + p.valor, 0);
-
-const aReceber = state.pagamentos
-.filter(p => p.status === 'pendente')
-.reduce((sum, p) => sum + p.valor, 0);
-
-const atrasado = state.pagamentos
-.filter(p => p.status === 'atrasado')
-.reduce((sum, p) => sum + p.valor, 0);
-
-document.getElementById('stat-recebido').textContent = formatCurrency(recebido);
-document.getElementById('stat-a-receber').textContent = formatCurrency(aReceber);
-document.getElementById('stat-atrasado').textContent = formatCurrency(atrasado);
+function setPagFilter(f) {
+state.pagFilter = f;
+document.querySelectorAll('#pag-filter button').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+renderPagamentosList();
 }
 
 function renderPagamentosList() {
 const listEl = document.getElementById('pagamentos-list');
-const pagamentos = state.pagamentos.sort((a, b) => b.vencimento.localeCompare(a.vencimento));
-
+const f = state.pagFilter;
+const pagamentos = state.pagamentos
+.filter(p => f === 'todos' || (f === 'pago' ? p.status === 'pago' : p.status !== 'pago'))
+.sort((a, b) => b.vencimento.localeCompare(a.vencimento));
 if (pagamentos.length === 0) {
-listEl.innerHTML = '<div class="empty-state"><p>Nenhuma cobrança cadastrada</p></div>';
+listEl.innerHTML = '<div class="empty">Nenhuma cobrança neste filtro.</div>';
 return;
 }
-
-listEl.innerHTML = `
-<div class="table-responsive">
-<table>
-<thead>
-<tr>
-<th>Cliente</th>
-<th>Descrição</th>
-<th>Valor</th>
-<th>Vencimento</th>
-<th>Status</th>
-<th>Ações</th>
-</tr>
-</thead>
-<tbody>
-${pagamentos.map(pag => {
-const cliente = state.clientes.find(c => c.id === pag.clienteId);
-const badgeClass = {pago: 'badge-success', pendente: 'badge-warning', atrasado: 'badge-danger'}[pag.status];
-return `
-<tr>
-<td>${cliente?.nome || 'N/A'}</td>
-<td>${pag.descricao}</td>
-<td><strong>${formatCurrency(pag.valor)}</strong></td>
-<td>${formatDate(pag.vencimento)}</td>
-<td><span class="badge ${badgeClass}">${pag.status}</span></td>
-<td>
-<div class="table-actions">
-<button onclick="editPagamento('${pag.id}')">✏️</button>
-<button onclick="deletePagamento('${pag.id}')" style="color:#f87171">🗑️</button>
-</div>
-</td>
-</tr>
-`;
-}).join('')}
-</tbody>
-</table>
-</div>
-`;
+listEl.innerHTML = `<div class="ledger">
+<div class="ledger-row head"><span>Cliente</span><span>Descrição</span><span style="text-align:right">Valor</span><span>Vencimento</span><span>Status</span><span></span></div>
+${pagamentos.map(pag => `
+<div class="ledger-row">
+<span class="c cli">${esc(findCliente(pag.clienteId)?.nome || 'Cliente removido')}</span>
+<span class="c desc">${esc(pag.descricao)}</span>
+<span class="money">${formatCurrency(pag.valor)}</span>
+<span class="due">${formatDate(pag.vencimento)}</span>
+<span class="st"><span class="badge ${PAG_BADGE[pag.status]}">${PAG_LABEL[pag.status] || esc(pag.status)}</span></span>
+<span class="act">
+<button class="icon-btn" onclick="editPagamento('${pag.id}')" aria-label="Editar cobrança" title="Editar">${icon('edit')}</button>
+<button class="icon-btn danger" onclick="deletePagamento('${pag.id}')" aria-label="Excluir cobrança" title="Excluir">${icon('trash')}</button>
+</span>
+</div>`).join('')}
+</div>`;
 }
 
 function renderMensalChart() {
 const hoje = new Date();
-const months = [];
+const data = [];
 for (let i = 5; i >= 0; i--) {
 const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
-months.push({
-key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-label: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][d.getMonth()]
+const key = iso(d).slice(0, 7);
+data.push({
+label: MESES_CURTOS[d.getMonth()],
+cur: i === 0,
+valor: state.pagamentos.filter(p => p.status === 'pago' && (p.dataPagamento || '').startsWith(key)).reduce((s, p) => s + (Number(p.valor) || 0), 0)
 });
 }
-
-const data = months.map(m => {
-const valor = state.pagamentos
-.filter(p => p.status === 'pago' && p.dataPagamento && p.dataPagamento.startsWith(m.key))
-.reduce((sum, p) => sum + p.valor, 0);
-return {label: m.label, valor};
-});
-
 const max = Math.max(...data.map(d => d.valor), 100);
-
-const chartEl = document.getElementById('chart-mensal');
-chartEl.innerHTML = data.map(d => {
-const height = (d.valor / max) * 100;
-return `
-<div class="chart-bar" style="height:${height}%">
-<div class="chart-bar-value">${formatCurrencyShort(d.valor)}</div>
-<div class="chart-bar-label">${d.label}</div>
-</div>
-`;
-}).join('');
+document.getElementById('chart-mensal').innerHTML = data.map(d => `
+<div class="bar-col ${d.cur ? 'cur' : ''}">
+<span class="bar-val">${formatCurrencyShort(d.valor)}</span>
+<div class="bar" style="height:${Math.max((d.valor / max) * 100, 3)}%" title="${formatCurrency(d.valor)}"></div>
+<span class="bar-lbl">${d.label}</span>
+</div>`).join('');
 }
 
 function openPagamentoModal(id = null) {
-const modal = document.getElementById('modal-pagamento');
-state.editingPagamento = id;
-
 const clienteSelect = document.getElementById('pagamento-cliente');
-clienteSelect.innerHTML = '<option value="">Selecione...</option>' +
-state.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-
+clienteSelect.innerHTML = '<option value="">Selecione…</option>' +
+[...state.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+document.getElementById('form-pagamento').reset();
 if (id) {
 const pag = state.pagamentos.find(p => p.id === id);
-document.getElementById('modal-pagamento-title').textContent = 'Editar Cobrança';
+document.getElementById('modal-pagamento-title').textContent = 'Editar cobrança';
 document.getElementById('pagamento-id').value = pag.id;
-document.getElementById('pagamento-cliente').value = pag.clienteId;
+clienteSelect.value = pag.clienteId;
 document.getElementById('pagamento-descricao').value = pag.descricao;
 document.getElementById('pagamento-valor').value = pag.valor;
 document.getElementById('pagamento-vencimento').value = pag.vencimento;
@@ -2127,101 +1939,86 @@ document.getElementById('pagamento-forma').value = pag.formaPagamento || '';
 document.getElementById('pagamento-data-pag').value = pag.dataPagamento || '';
 document.getElementById('pagamento-obs').value = pag.obs || '';
 } else {
-document.getElementById('modal-pagamento-title').textContent = 'Nova Cobrança';
-document.getElementById('form-pagamento').reset();
+document.getElementById('modal-pagamento-title').textContent = 'Nova cobrança';
 document.getElementById('pagamento-id').value = '';
 }
-
-modal.classList.add('active');
+openModal('modal-pagamento');
 }
 
-function closePagamentoModal() {
-document.getElementById('modal-pagamento').classList.remove('active');
-state.editingPagamento = null;
+function closePagamentoModal() { closeModal('modal-pagamento'); }
+
+function onPagStatus() {
+const dp = document.getElementById('pagamento-data-pag');
+if (document.getElementById('pagamento-status').value === 'pago' && !dp.value) dp.value = todayISO();
 }
 
 function savePagamento(e) {
 e.preventDefault();
-
+if (!validateDialog(e.target)) return;
 const id = document.getElementById('pagamento-id').value;
 const pag = {
 id: id || `pg${Date.now()}`,
 clienteId: document.getElementById('pagamento-cliente').value,
-descricao: document.getElementById('pagamento-descricao').value,
+descricao: document.getElementById('pagamento-descricao').value.trim(),
 valor: parseFloat(document.getElementById('pagamento-valor').value),
 vencimento: document.getElementById('pagamento-vencimento').value,
 status: document.getElementById('pagamento-status').value,
 formaPagamento: document.getElementById('pagamento-forma').value,
 dataPagamento: document.getElementById('pagamento-data-pag').value,
-obs: document.getElementById('pagamento-obs').value
+obs: document.getElementById('pagamento-obs').value.trim()
 };
-
-if (id) {
-const index = state.pagamentos.findIndex(p => p.id === id);
-state.pagamentos[index] = pag;
-} else {
-state.pagamentos.push(pag);
-}
-
+if (id) state.pagamentos[state.pagamentos.findIndex(p => p.id === id)] = pag;
+else state.pagamentos.push(pag);
 saveState();
-renderPagamentos();
-renderDashboard();
-closePagamentoModal();
+render();
+closeModal('modal-pagamento');
+toast(id ? 'Cobrança atualizada' : 'Cobrança criada');
 }
 
-function editPagamento(id) {
-openPagamentoModal(id);
-}
+function editPagamento(id) { openPagamentoModal(id); }
 
 function deletePagamento(id) {
 if (!confirm('Excluir esta cobrança?')) return;
 state.pagamentos = state.pagamentos.filter(p => p.id !== id);
 saveState();
-renderPagamentos();
-renderDashboard();
+render();
+toast('Cobrança excluída');
 }
 
-// Export/Import
+// ---------- Backup ----------
 function exportData() {
-const data = {
-clientes: state.clientes,
-aulas: state.aulas,
-pagamentos: state.pagamentos,
-exportDate: new Date().toISOString()
-};
-
+const data = {clientes: state.clientes, aulas: state.aulas, pagamentos: state.pagamentos, exportDate: new Date().toISOString()};
 const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
 const url = URL.createObjectURL(blob);
 const a = document.createElement('a');
 a.href = url;
-a.download = `colt-backup-${new Date().toISOString().split('T')[0]}.json`;
+a.download = `colt-backup-${todayISO()}.json`;
 a.click();
 URL.revokeObjectURL(url);
+toast('Backup exportado');
 }
 
 function importData(e) {
 const file = e.target.files[0];
 if (!file) return;
-
 const reader = new FileReader();
-reader.onload = (evt) => {
+reader.onload = evt => {
 try {
 const data = JSON.parse(evt.target.result);
-if (!data.clientes || !data.aulas || !data.pagamentos) {
-alert('Arquivo inválido');
+if (!Array.isArray(data.clientes) || !Array.isArray(data.aulas) || !Array.isArray(data.pagamentos)) {
+alert('Arquivo inválido: o backup precisa ter clientes, aulas e pagamentos.');
 return;
 }
-
-if (confirm('Importar dados? Isto irá substituir todos os dados atuais.')) {
+if (confirm('Importar este backup? Os dados atuais serão substituídos.')) {
 state.clientes = data.clientes;
 state.aulas = data.aulas;
 state.pagamentos = data.pagamentos;
 saveState();
 render();
-alert('Dados importados com sucesso!');
+toast('Backup importado');
 }
 } catch (err) {
-alert('Erro ao importar: ' + err.message);
+alert('Não foi possível ler o arquivo: ' + err.message);
 }
 };
 reader.readAsText(file);
@@ -2229,35 +2026,13 @@ e.target.value = '';
 }
 
 function confirmResetData() {
-if (confirm('Tem certeza? Todos os dados atuais serão apagados e os dados de exemplo serão restaurados.')) {
-if (confirm('Última confirmação: esta ação não pode ser desfeita!')) {
+if (confirm('Apagar todos os dados atuais e carregar os dados de exemplo? Esta ação não pode ser desfeita.')) {
 loadSeedData();
 render();
-alert('Dados de exemplo restaurados!');
-}
+toast('Dados de exemplo restaurados');
 }
 }
 
-// Utilities
-function formatDate(dateStr) {
-if (!dateStr) return '';
-const [y, m, d] = dateStr.split('-');
-return `${d}/${m}/${y}`;
-}
-
-function formatCurrency(value) {
-return new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(value);
-}
-
-function formatCurrencyShort(value) {
-if (value === 0) return 'R$ 0';
-if (value >= 1000) {
-return `R$ ${(value / 1000).toFixed(1)}k`;
-}
-return `R$ ${value.toFixed(0)}`;
-}
-
-// Init on load
 init();
 </script>
 </body>
